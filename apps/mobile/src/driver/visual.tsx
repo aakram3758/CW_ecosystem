@@ -1,4 +1,4 @@
-import { useEffect, useRef, type PropsWithChildren, type ReactNode, type ComponentProps } from 'react';
+import { useEffect, useRef, useState, type PropsWithChildren, type ReactNode, type ComponentProps } from 'react';
 import { Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextProps, type TextInputProps, type ViewStyle, type StyleProp } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePreferences } from '@/providers/preferences';
@@ -88,11 +88,16 @@ export function Segmented<T extends string>({ label, value, onChange, options, h
     </Pressable>)}
   </View>;
 }
-export function Field({ label, error, style, ...props }: TextInputProps & { label?: string; error?: string }) {
-  const { colors } = usePreferences();
+// `password` hides the text and puts an eye over the end of the box that shows or hides this field only.
+// Both sides get the eye's 48 so the driver's centred password text stays centred.
+export function Field({ label, error, style, password, ...props }: TextInputProps & { label?: string; error?: string; password?: boolean }) {
+  const { colors, copy } = usePreferences(); const [visible, setVisible] = useState(false);
   return <View style={{ gap: 8 }}>{label ? <Label style={{ fontFamily: 'Tajawal_700Bold', fontSize: 15 }}>{label}</Label> : null}
-    <TextInput {...props} placeholderTextColor={colors.muted} style={[{ borderRadius: 14, borderWidth: 1.5, borderColor: error ? colors.danger : colors.line, backgroundColor: colors.surface, color: colors.text,
-      paddingVertical: 12, paddingHorizontal: 14, fontFamily: 'Tajawal_700Bold', fontSize: 16, lineHeight: 24, textAlign: 'auto', textAlignVertical: props.multiline ? 'top' : 'center' }, style]} />
+    <View><TextInput secureTextEntry={password ? !visible : undefined} {...props} placeholderTextColor={colors.muted} style={[{ borderRadius: 14, borderWidth: 1.5, borderColor: error ? colors.danger : colors.line, backgroundColor: colors.surface, color: colors.text,
+      paddingVertical: 12, paddingHorizontal: 14, fontFamily: 'Tajawal_700Bold', fontSize: 16, lineHeight: 24, textAlign: 'auto', textAlignVertical: props.multiline ? 'top' : 'center' }, style, password ? { paddingHorizontal: 48 } : null]} />
+      {password ? <Pressable accessibilityRole="button" disabled={props.editable === false} accessibilityLabel={visible ? copy.shared.hidePassword : copy.branch.showPass}
+        onPress={() => setVisible(value => !value)} style={{ position: 'absolute', end: 0, top: 0, bottom: 0, width: 48, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="eye" weight="duotone" color={colors.muted} /></Pressable> : null}</View>
     {error ? <ErrorLine>{error}</ErrorLine> : null}
   </View>;
 }

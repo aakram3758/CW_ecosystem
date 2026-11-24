@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { forwardRef, useEffect, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -71,7 +71,6 @@ export function LoginPage({ notice }: { notice?: 'not_staff' | 'inactive' | 'exp
   const { t } = usePrefs();
   const s = useStrings(AUTH_STRINGS);
   usePageTitle(s.title);
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const form = useForm<LoginValues>({ resolver: zodResolver(loginSchema), defaultValues: { email: '', password: '' } });
   const errors = form.formState.errors;
@@ -133,26 +132,7 @@ export function LoginPage({ notice }: { notice?: 'not_staff' | 'inactive' | 'exp
         </Field>
         <Field label={s.password} error={errors.password ? s.errPassword : undefined}>
           {({ id, invalid, describedBy }) => (
-            <div className="relative">
-              <Input
-                id={id}
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="current-password"
-                dir="ltr"
-                className="w-full ltr:pr-20 rtl:pl-20 rtl:text-right"
-                aria-invalid={invalid}
-                aria-describedby={describedBy}
-                {...form.register('password')}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                aria-pressed={showPassword}
-                className="absolute inset-y-1 cursor-pointer rounded-[10px] border-0 bg-transparent px-3 text-[13px] font-bold text-primary ltr:right-1 rtl:left-1"
-              >
-                {showPassword ? s.hide : s.show}
-              </button>
-            </div>
+            <PasswordInput id={id} autoComplete="current-password" aria-invalid={invalid} aria-describedby={describedBy} {...form.register('password')} />
           )}
         </Field>
 
@@ -164,6 +144,27 @@ export function LoginPage({ notice }: { notice?: 'not_staff' | 'inactive' | 'exp
     </AuthShell>
   );
 }
+
+/** A password box with the eye inside it at the end; each box shows or hides only itself. */
+const PasswordInput = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>>((props, ref) => {
+  const s = useStrings(AUTH_STRINGS);
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="relative">
+      <Input ref={ref} {...props} type={visible ? 'text' : 'password'} dir="ltr" className="w-full ltr:pr-11 rtl:pl-11 rtl:text-right" />
+      <button
+        type="button"
+        onClick={() => setVisible((v) => !v)}
+        aria-pressed={visible}
+        aria-label={visible ? s.hide : s.show}
+        className="absolute inset-y-1 inline-flex w-10 cursor-pointer items-center justify-center rounded-[10px] border-0 bg-transparent text-muted hover:text-ink ltr:right-1 rtl:left-1"
+      >
+        <Icon name="eye" size={20} />
+      </button>
+    </div>
+  );
+});
+PasswordInput.displayName = 'PasswordInput';
 
 const changeSchema = z
   .object({
@@ -215,12 +216,12 @@ export function ChangePasswordPage() {
         )}
         <Field label={s.password} hint={s.rule} error={errors.password ? s.errRule : undefined}>
           {({ id, invalid, describedBy }) => (
-            <Input id={id} type="password" autoComplete="new-password" dir="ltr" className="rtl:text-right" aria-invalid={invalid} aria-describedby={describedBy} autoFocus {...form.register('password')} />
+            <PasswordInput id={id} autoComplete="new-password" aria-invalid={invalid} aria-describedby={describedBy} autoFocus {...form.register('password')} />
           )}
         </Field>
         <Field label={s.confirm} error={errors.confirm ? s.errMatch : undefined}>
           {({ id, invalid, describedBy }) => (
-            <Input id={id} type="password" autoComplete="new-password" dir="ltr" className="rtl:text-right" aria-invalid={invalid} aria-describedby={describedBy} {...form.register('confirm')} />
+            <PasswordInput id={id} autoComplete="new-password" aria-invalid={invalid} aria-describedby={describedBy} {...form.register('confirm')} />
           )}
         </Field>
         <Button type="submit" variant="gold" size="lg" className="h-[50px] text-base" disabled={busy}>

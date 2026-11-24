@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { Alert, Image, Pressable, ScrollView, View } from 'react-native';
 import type { MaterialRow } from '@/data/rows';
 import { interpolate, ltr } from '@/i18n/copy';
 import { useAuth } from '@/providers/auth';
@@ -95,7 +95,8 @@ export function HomeScreen() {
       <View style={{ position: 'absolute', width: 180, height: 180, borderRadius: 90, borderWidth: 1,
         borderColor: branchArtwork.heroGoldLine, right: -60, bottom: -40 }} />
       <View style={[styles.row, { justifyContent: 'space-between', paddingHorizontal: 20 }]}>
-        <Label style={[styles.heavy, { fontSize: 16, color: colors.onPrimary, flexShrink: 1 }]}>{t.splashB}</Label>
+        {/* The design's mark, the same file and size as the driver home header. */}
+        <Image source={require('../../assets/cw-mark.png')} accessible={false} resizeMode="contain" style={{ width: 61, height: 32 }} />
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {contact.phoneFor() ? <Pressable accessibilityRole="button" accessibilityLabel={t.support} onPress={() => contact.open()}
             style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: branchArtwork.heroTile, alignItems: 'center', justifyContent: 'center' }}>

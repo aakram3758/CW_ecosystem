@@ -18,7 +18,6 @@ function PasswordForm() {
   const auth = useAuth();
   const online = useOnline();
   const branch = side === 'branch';
-  const [visible, setVisible] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const updatedPassword = useRef<string | null>(null);
   const labels = branch ? [copy.branch.r1, copy.branch.r2, copy.branch.r3]
@@ -73,16 +72,14 @@ function PasswordForm() {
       <Controller control={form.control} name="password" render={({ field, fieldState }) =>
         <Field label={branch ? copy.branch.newPass : copy.driver.newPw} value={field.value}
           onChangeText={field.onChange} onBlur={field.onBlur} error={fieldState.error?.message}
-          secureTextEntry={!visible} autoCapitalize="none" autoCorrect={false} autoComplete="new-password" editable={!busy} />
+          password autoCapitalize="none" autoCorrect={false} autoComplete="new-password" editable={!busy} />
       } />
       <Controller control={form.control} name="confirmation" render={({ field, fieldState }) =>
         <Field label={branch ? copy.branch.confPass : copy.driver.confirmPw} value={field.value}
           onChangeText={field.onChange} onBlur={field.onBlur} error={fieldState.error?.message}
-          secureTextEntry={!visible} autoCapitalize="none" autoCorrect={false} autoComplete="new-password"
+          password autoCapitalize="none" autoCorrect={false} autoComplete="new-password"
           editable={!busy} onSubmitEditing={() => void submit()} />
       } />
-      <Button secondary label={visible ? copy.branch.hidePw : copy.branch.showPw} disabled={busy}
-        onPress={() => setVisible(value => !value)} />
       {rules.map((valid, index) => <View key={index} style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}
         accessible accessibilityLabel={labels[index]} accessibilityRole="checkbox" accessibilityState={{ checked: valid }}>
         <Icon name={valid ? 'check' : 'info'} color={valid ? colors.success : colors.muted} />
