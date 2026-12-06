@@ -16,6 +16,7 @@
 
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
+import { Platform } from 'react-native';
 
 /** A photo the user picked, as a local `file://` URI, with the size the picker reported. */
 export type Photo = { uri: string; width: number; height: number };
@@ -34,7 +35,9 @@ export type LocationResult =
   | { ok: true; lat: number; lng: number }
   /** Permission refused. The screen shows `locDenied` and leaves the pin where it was. */
   | { ok: false; reason: 'denied' }
-  /** Location services off, or no fix in time. The screen shows `locFailed`. */
+  /** Location services are off on the phone. The screen shows `locOff`. */
+  | { ok: false; reason: 'off' }
+  /** No fix in time. The screen shows `locFailed`. */
   | { ok: false; reason: 'failed' };
 
 /**
@@ -71,29 +74,48 @@ export async function pickPhoto(): Promise<PhotoResult> {
   } catch { return { ok: false, reason: 'failed' }; }
 }
 
+/** The promise's value, or null if it rejects or takes longer than `ms`. */
+async function within<T>(promise: Promise<T>, ms: number): Promise<T | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([promise.catch(() => null),
+      new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), ms); })]);
+  } finally { clearTimeout(timer); }
+}
+
+function toResult(position: Location.LocationObject | null): LocationResult {
+  const coords = position?.coords;
+  return coords && Number.isFinite(coords.latitude) && Number.isFinite(coords.longitude)
+    ? { ok: true, lat: coords.latitude, lng: coords.longitude } : { ok: false, reason: 'failed' };
+}
+
 /**
- * One GPS fix. `Location.requestForegroundPermissionsAsync()`, then
- * `getCurrentPositionAsync({ accuracy: Location.Accuracy.High })`.
+ * One position, foreground only and once: the branch sets its pin while standing in the branch
+ * and never again, so nothing here watches a position or runs in the background.
  *
- * Foreground only, and once — the branch sets its pin while standing in the branch and never
- * again, so nothing here watches a position or runs in the background.
- *
- * Give the fix about 15 seconds and return `'failed'` if it has not arrived: indoors, under a
- * metal roof, `getCurrentPositionAsync` can hang far longer than a person will wait, and the
- * screen's answer to that is to let them drag the pin themselves.
+ * Fastest answer first, because waiting for satellites indoors can take far longer than a person
+ * will wait:
+ * 1. Location services off: on Android, the system's own "turn on location" dialog; still off
+ *    (or on iOS, which has no such dialog) returns `'off'`.
+ * 2. A fix the phone already has from the last two minutes, good to 50 m: instant.
+ * 3. A GPS fix (`Accuracy.High`), given 8 seconds.
+ * 4. Wi-Fi and the mobile network (`Accuracy.Balanced`), given 7 more, then any fix from the last
+ *    ten minutes. The branch drags the pin onto its door on the map either way.
  */
 export async function currentLocation(): Promise<LocationResult> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const permission = await Location.requestForegroundPermissionsAsync();
     if (!permission.granted) return { ok: false, reason: 'denied' };
-    return await Promise.race<LocationResult>([
-      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }).then(({ coords }) =>
-        Number.isFinite(coords.latitude) && Number.isFinite(coords.longitude)
-          ? { ok: true, lat: coords.latitude, lng: coords.longitude }
-          : { ok: false, reason: 'failed' }),
-      new Promise<LocationResult>(resolve => { timer = setTimeout(() => resolve({ ok: false, reason: 'failed' }), 15000); }),
-    ]);
+    if (!(await Location.hasServicesEnabledAsync())) {
+      if (Platform.OS === 'android') await Location.enableNetworkProviderAsync().catch(() => {});
+      if (!(await Location.hasServicesEnabledAsync())) return { ok: false, reason: 'off' };
+    }
+    const recent = await Location.getLastKnownPositionAsync({ maxAge: 120_000, requiredAccuracy: 50 }).catch(() => null);
+    if (recent) return toResult(recent);
+    const precise = await within(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }), 8000);
+    if (precise) return toResult(precise);
+    const rough = await within(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), 7000)
+      ?? await Location.getLastKnownPositionAsync({ maxAge: 600_000 }).catch(() => null);
+    return toResult(rough);
   } catch { return { ok: false, reason: 'failed' }; }
-  finally { clearTimeout(timer); }
 }

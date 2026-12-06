@@ -64,6 +64,8 @@ export const en = {
     galDenied: 'Photo permission was not granted. Turn it on in your phone settings.',
     openSettings: 'Open settings', camDeniedDriver: 'Camera permission was not granted. Turn it on in your phone settings.',
     locDenied: 'Location permission was not granted. Turn it on in your phone settings, or drag the pin on the map yourself.',
+    mapFailed: 'The map could not load. Check the internet connection.',
+    locOff: 'Location is turned off on your phone. Turn it on, then tap “Use my current location”.',
     locFailed: 'Couldn’t find your location. Drag the pin on the map yourself.',
   },
   branch: {

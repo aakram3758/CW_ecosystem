@@ -82,6 +82,8 @@ export const ar = {
     // [added] audit v2: the button beside a refused camera or photos permission, and the driver's own line (no gallery). 3 November 2026.
     openSettings: 'فتح الإعدادات', camDeniedDriver: 'لم نحصل على إذن الكاميرا. فعّله من إعدادات الهاتف.',
     locDenied: 'لم نحصل على إذن الموقع. فعّله من إعدادات الهاتف، أو حرّك الدبوس على الخريطة يدويًا.',
+    mapFailed: 'تعذّر تحميل الخريطة. تأكد من الاتصال بالإنترنت.',
+    locOff: 'خدمة الموقع مقفلة في جوالك. شغّلها ثم اضغط «استخدم موقعي الحالي».',
     locFailed: 'تعذّر تحديد موقعك. حرّك الدبوس على الخريطة يدويًا.',
   },
   branch: {

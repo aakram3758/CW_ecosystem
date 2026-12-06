@@ -7,7 +7,7 @@ import { usePreferences } from '@/providers/preferences';
 import { errorMessage } from '@/data/errors';
 import { Button, Card, EmptyState, ErrorState, Icon, Label, PreferencesControls, Screen, Sheet, Skeleton, TextLink, Title } from '@/ui/components';
 import { branchArtwork } from '@/ui/tokens';
-import { BranchMap } from './location';
+import { BranchMap } from './map';
 import { openPrivacy, requestAccountDeletion } from '@/data/legal';
 import { isOpen, useBranch } from './state';
 import { BottomNav, Footer, Muted, PageFrame, Pill, RequestCard, styles, Tile, useBranchFormat } from './shared';
