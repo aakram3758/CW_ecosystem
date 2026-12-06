@@ -4,7 +4,7 @@ import { changeOwnPassword, passwordRules } from '@/data/auth-api';
 import { errorMessage } from '@/data/errors';
 import { ltr } from '@/i18n/copy';
 import { usePreferences } from '@/providers/preferences';
-import { Button, Card, ErrorLine, Field, Icon, Label, TextLink, Title } from '@/ui/components';
+import { Button, Card, ErrorLine, Field, Icon, Label, Title } from '@/ui/components';
 import { useBranch } from './state';
 import { Footer, Muted, PageFrame, styles, Tile } from './shared';
 
@@ -25,7 +25,7 @@ import { Footer, Muted, PageFrame, styles, Tile } from './shared';
  *
  * ## The body
  *
- * Four pieces of local state — `current`, `password`, `confirmation`, `visible` — plus `busy` and
+ * Three pieces of local state — `current`, `password`, `confirmation` — plus `busy` and
  * `error`, and `showErr` the way `create.tsx` uses it: the button is never disabled for an invalid
  * form, pressing it reveals what is wrong. (The canvas disables it; `create.tsx` established the
  * other way for this app, after a footer button that looked broken, and that is the one to match.)
@@ -46,13 +46,11 @@ import { Footer, Muted, PageFrame, styles, Tile } from './shared';
  * `borderRadius: 18`, then `pwdChangeT` as a `Title` at 24, then `pwdChangeSub` as a `Muted` sub.
  *
  * Then one `Card` (`padding: 18`, `gap: 16`) holding, in order:
- * - `Field label={t.curPass}` — `secureTextEntry={!visible}`, `autoComplete="current-password"`,
+ * - `Field label={t.curPass}` — `password` (its own eye inside the border), `autoComplete="current-password"`,
  *   `autoCapitalize="none"`, `autoCorrect={false}`, `editable={!busy}`, and its `error` is
  *   `showErr && !current ? t.r0 : undefined`.
  * - `Field label={t.newPass}` and `Field label={t.confPass}` — the same props with
  *   `autoComplete="new-password"`, the second submitting on `onSubmitEditing`.
- * - a `TextLink` (not a `Button`) for `visible ? t.hidePw : t.showPw`, `alignSelf: 'flex-start'`,
- *   which is the canvas's `class="link"`.
  * - the rules, under a 12px top border in `colors.line`, `gap: 8`: each a row of `gap: 10` with a
  *   22px circle — `borderRadius: 11`, `colors.successSoft` when met and `colors.surface2` when
  *   not — holding `check` or `dash` at 14 in `colors.success` / `colors.muted`, then the label as
@@ -79,7 +77,6 @@ export function PasswordScreen() {
   const [current, setCurrent] = useState('');
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
-  const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [showErr, setShowErr] = useState(false);
@@ -106,19 +103,16 @@ export function PasswordScreen() {
     </View>
     <Card style={{ padding: 18, gap: 16 }}>
       <Field variant="branch" label={t.curPass} value={current} onChangeText={setCurrent}
-        secureTextEntry={!visible} autoComplete="current-password" autoCapitalize="none" autoCorrect={false}
+        password autoComplete="current-password" autoCapitalize="none" autoCorrect={false}
         editable={!busy} style={{ textAlign: 'left' }} error={showErr && !current ? t.r0 : undefined} />
       <Field variant="branch" label={t.newPass} value={password} onChangeText={setPassword}
-        secureTextEntry={!visible} autoComplete="new-password" autoCapitalize="none" autoCorrect={false}
+        password autoComplete="new-password" autoCapitalize="none" autoCorrect={false}
         editable={!busy} style={{ textAlign: 'left' }}
         error={showErr ? !rules[0] ? labels[0] : !rules[1] ? t.r2 : undefined : undefined} />
       <Field variant="branch" label={t.confPass} value={confirmation} onChangeText={setConfirmation}
-        secureTextEntry={!visible} autoComplete="new-password" autoCapitalize="none" autoCorrect={false}
+        password autoComplete="new-password" autoCapitalize="none" autoCorrect={false}
         editable={!busy} style={{ textAlign: 'left' }} onSubmitEditing={() => void save()}
         error={showErr && !rules[2] ? t.r3 : undefined} />
-      <View style={{ alignSelf: 'flex-start' }}>
-        <TextLink label={visible ? t.hidePw : t.showPw} disabled={busy} onPress={() => setVisible(value => !value)} />
-      </View>
       <View style={{ paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.line, gap: 8 }}>
         {rules.map((checked, index) => <View key={index} accessible accessibilityRole="checkbox"
           accessibilityState={{ checked }} accessibilityLabel={labels[index]} style={[styles.row, { gap: 10 }]}>

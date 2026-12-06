@@ -38,6 +38,7 @@ const ICONS = {
   download: { l: 'M12 4v11M7 10l5 5 5-5M5 20h14', f: '' },
   logout: { l: 'M15 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3M10 8l-4 4 4 4M6 12h10', f: '' },
   camera: { l: 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', f: '' },
+  eye: { l: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', f: '' },
 } as const;
 
 export type IconName = keyof typeof ICONS;

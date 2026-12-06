@@ -5,6 +5,7 @@ export { Muted, Tile, IconButton, Pill, useSignedPhoto, Footer } from '@/ui/role
 import { useDateFormat } from '@/ui/date';
 import * as Clipboard from 'expo-clipboard';
 import Svg, { Defs, LinearGradient, Stop, Rect, Text as SvgText } from 'react-native-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { MaterialRow, RequestListRow } from '@/data/rows';
 import { interpolate, ltr } from '@/i18n/copy';
 import { usePreferences } from '@/providers/preferences';
@@ -178,8 +179,9 @@ export function BottomNav() {
   const { page, navigate, notifications } = useBranch();
   const { t, colors } = useBranchFormat();
   const unread = notifications.filter(n => !n.read_at).length;
+  const insets = useSafeAreaInsets();
   return <View accessibilityLabel={t.navLabel} style={{ flexDirection: 'row', paddingHorizontal: 6,
-    paddingTop: 8, paddingBottom: 22, minHeight: 88, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.line }}>
+    paddingTop: 8, paddingBottom: Math.max(22, insets.bottom), minHeight: 88, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.line }}>
     {([{ key: 'home', label: t.navHome, icon: 'house' }, { key: 'reqs', label: t.navReqs, icon: 'clip' },
       { key: 'notifs', label: t.navNotifs, icon: 'bell' }, { key: 'acc', label: t.navAcc, icon: 'user' }] as const).map(item => {
       const active = page === item.key;

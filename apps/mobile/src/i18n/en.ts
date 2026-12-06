@@ -43,9 +43,9 @@ export const en = {
     noChains: 'No chains are available. Contact the Operations team.',
     unsupportedRole: 'This account cannot use the branch or driver app.',
     forgotNoPhone: 'Contact the Operations team to reset your password.',
-    // Neither design drew a "hide" label for a single password field: the branch pairs the singular
-    // `showPass` with the plural `hidePw` from its two-field screen. This is that pair's missing
-    // singular half, worded off `showPass` — confirm it at the design review.
+    // Neither design drew a "hide" label for a single password field — every password eye uses this
+    // beside `showPass` (driver sign-in: `driver.showPw`). It is worded off `showPass`
+    // — confirm it at the design review.
     hidePassword: 'Hide password',
     modeLabel: 'Account type',
     // The three onboarding slides. Their text is written into the canvas's markup rather than its
@@ -63,7 +63,7 @@ export const en = {
     locFailed: 'Couldn’t find your location. Drag the pin on the map yourself.',
   },
   branch: {
-    next: 'Continue', splashA: 'Easier pickups for your branch', splashB: 'Clouds Water for Branches',
+    next: 'Continue', splashA: 'Easier pickups for your branch',
     loginTitle: 'Welcome, branch team', loginSub: 'Log in with the branch account the Operations team sent you.',
     phone: 'Mobile number', pass: 'Password', showPass: 'Show password', login: 'Log in', loggingIn: 'Logging in…', forgot: 'Forgot password?',
     errPhone: 'Enter a 9-digit mobile number starting with 5.', errPass: 'Enter the password.', loginOff: 'No connection. Check the internet and try again.', sharedNote: 'One shared account for all branch staff.',
@@ -72,7 +72,7 @@ export const en = {
     forgotT: 'Forgot password?', forgotB: 'The Operations team resets the branch password. Contact them on this number:',
     opsT: 'Operations team', opsB: 'For any question about the branch account, location or requests.', call: 'Call', whatsapp: 'WhatsApp', close: 'Close', copy: 'Copy', copied: 'Copied',
     pwdT: 'Change the temporary password', pwdSub: 'The 6-digit temporary password works for the first login only. Choose a new password for the branch account and share it with the branch staff.', pwdHdr: 'New password', pwdChangeT: 'Change password', pwdChangeSub: 'The new password applies on every device the branch staff use.',
-    curPass: 'Current password', newPass: 'New password', confPass: 'Confirm password', showPw: 'Show passwords', hidePw: 'Hide passwords',
+    curPass: 'Current password', newPass: 'New password', confPass: 'Confirm password',
     r1: 'At least 8 characters', r2: 'Contains a letter and a number', r3: 'Confirmation matches', r0: 'Enter the current password', saving: 'Saving…', savePass: 'Save and continue', savePass2: 'Save password', passSaved: 'New password saved',
     locT: 'Set branch location', locOnce: 'One time', locWarnT: 'Make sure you are inside the branch now', locWarnB: 'The driver comes to this location. Once confirmed, only Operations can change it.',
     locHint: 'Drag the pin or tap the map to place it at the branch entrance.', useMine: 'Use my current location', confirmLoc: 'Confirm location', locating: 'Finding your location…',

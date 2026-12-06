@@ -82,7 +82,11 @@ export function Screen({ children, header, footer, contentStyle, safeColor, edge
   edges?: readonly Edge[];
 }>) {
   const { colors } = usePreferences();
-  return <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: safeColor ?? colors.bg }}>
+  // A footer (the branch bottom nav, or a Footer) pads the bottom inset itself, in its own surface
+  // colour. Insetting it here as well stacked the iPhone's home-indicator space under a bar that
+  // already leaves room for it, as a band in `safeColor`.
+  return <SafeAreaView edges={edges ?? (footer ? ['top', 'left', 'right'] : undefined)}
+    style={{ flex: 1, backgroundColor: safeColor ?? colors.bg }}>
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       {header}
       <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
@@ -100,20 +104,32 @@ export function Card({ children, style }: PropsWithChildren<{ style?: StyleProp<
     borderColor: colors.line, padding: 14, gap: 14 }, style]}>{children}</View>;
 }
 
-export function Field({ label, error, prefix, variant, ...props }: TextInputProps & {
-  label: string; error?: string; prefix?: string; variant?: 'branch';
+/**
+ * `password` hides the text and puts the sign-in screen's eye inside the border at the end: a 48×48
+ * button that shows or hides this field only.
+ */
+export function Field({ label, error, prefix, variant, password, ...props }: TextInputProps & {
+  label: string; error?: string; prefix?: string; variant?: 'branch'; password?: boolean;
 }) {
-  const { colors, language } = usePreferences();
+  const { colors, language, copy } = usePreferences();
+  const [visible, setVisible] = useState(false);
   return <View style={{ gap: variant ? 6 : 8 }}>
     <Label style={variant ? { fontSize: 14, fontFamily: 'Tajawal_700Bold' } : undefined}>{label}</Label>
     <View style={{ flexDirection: 'row', alignItems: 'center', direction: prefix ? 'ltr' : undefined,
       borderWidth: 1, borderColor: error ? colors.danger : colors.line, borderRadius: variant ? 14 : 12,
       backgroundColor: colors.surface, paddingHorizontal: 14 }}>
       {prefix ? <Label style={{ writingDirection: 'ltr', textAlign: 'left' }}>{prefix}</Label> : null}
-      <TextInput accessibilityLabel={label} placeholderTextColor={colors.muted} {...props}
+      <TextInput accessibilityLabel={label} placeholderTextColor={colors.muted}
+        secureTextEntry={password ? !visible : undefined} {...props}
       style={[{ flex: 1, minHeight: variant ? 52 : minTouch, padding: 14, color: colors.text,
         fontFamily: 'Tajawal_400Regular', fontSize: typography.baseSize,
         textAlign: language === 'ar' ? 'right' : 'left' }, props.style]} />
+      {password ? <Pressable accessibilityRole="button" disabled={props.editable === false}
+        accessibilityLabel={visible ? copy.shared.hidePassword : copy.branch.showPass}
+        onPress={() => setVisible(value => !value)}
+        style={{ width: 48, height: 48, marginEnd: -14, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="eye" color={colors.muted} tint={softFill(colors.muted)} />
+      </Pressable> : null}
     </View>
     {/* `ErrorLine`, not `Message`: the canvas draws every field error as `.err` — the 18px warn
         icon beside Tajawal_700Bold 13. `Message` was a plain 15px line with no icon, which is

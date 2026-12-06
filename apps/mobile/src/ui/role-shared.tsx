@@ -1,6 +1,7 @@
 import { type PropsWithChildren } from 'react';
 import { View, Pressable, type StyleProp, type ViewStyle } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as api from '@/data/shared-api';
 import { usePreferences } from '@/providers/preferences';
 import { Icon, Label } from '@/ui/components';
@@ -47,7 +48,7 @@ export function useSignedPhoto(path: string | null) {
 }
 
 export function Footer({ children }: PropsWithChildren) {
-  const { colors } = usePreferences();
-  return <View style={{ padding: 16, paddingTop: 12, paddingBottom: 28, gap: 8, backgroundColor: colors.surface,
+  const { colors } = usePreferences(); const insets = useSafeAreaInsets();
+  return <View style={{ padding: 16, paddingTop: 12, paddingBottom: Math.max(28, insets.bottom), gap: 8, backgroundColor: colors.surface,
     borderTopWidth: 1, borderTopColor: colors.line }}>{children}</View>;
 }

@@ -60,9 +60,9 @@ export const ar = {
     noChains: 'لا توجد سلاسل متاحة. تواصل مع فريق التشغيل.',
     unsupportedRole: 'هذا الحساب غير مخصّص لتطبيق الفرع أو السائق.',
     forgotNoPhone: 'تواصل مع فريق التشغيل لإعادة تعيين كلمة المرور.',
-    // Neither design drew a "hide" label for a single password field: the branch pairs the singular
-    // `showPass` with the plural `hidePw` from its two-field screen. This is that pair's missing
-    // singular half, worded off `showPass` — confirm it at the design review.
+    // Neither design drew a "hide" label for a single password field — every password eye uses this
+    // beside `showPass` (driver sign-in: `driver.showPw`). It is worded off `showPass`
+    // — confirm it at the design review.
     hidePassword: 'إخفاء كلمة المرور',
     modeLabel: 'نوع الحساب',
     // The three onboarding slides. Their text is written into the canvas's markup rather than its
@@ -81,7 +81,7 @@ export const ar = {
     locFailed: 'تعذّر تحديد موقعك. حرّك الدبوس على الخريطة يدويًا.',
   },
   branch: {
-    next: 'متابعة', splashA: 'استلام أسهل لمواد فرعك', splashB: 'ماء الغيوم للفروع',
+    next: 'متابعة', splashA: 'استلام أسهل لمواد فرعك',
     loginTitle: 'أهلًا بفرعك', loginSub: 'سجّل الدخول بحساب الفرع الذي أرسله لك فريق التشغيل.',
     phone: 'رقم الجوال', pass: 'كلمة المرور', showPass: 'إظهار كلمة المرور', login: 'تسجيل الدخول', loggingIn: 'جارٍ تسجيل الدخول…', forgot: 'نسيت كلمة المرور؟',
     errPhone: 'أدخل رقم جوال من 9 أرقام يبدأ بـ 5.', errPass: 'أدخل كلمة المرور.', loginOff: 'لا يوجد اتصال. تحقق من الإنترنت ثم أعد المحاولة.', sharedNote: 'حساب واحد مشترك لكل موظفي الفرع.',
@@ -90,7 +90,7 @@ export const ar = {
     forgotT: 'نسيت كلمة المرور؟', forgotB: 'يعيد فريق التشغيل تعيين كلمة مرور الفرع. تواصل معهم على هذا الرقم:',
     opsT: 'فريق التشغيل', opsB: 'لأي استفسار عن حساب الفرع أو موقعه أو طلباته.', call: 'اتصال', whatsapp: 'واتساب', close: 'إغلاق', copy: 'نسخ', copied: 'تم النسخ',
     pwdT: 'غيّر كلمة المرور المؤقتة', pwdSub: 'كلمة المرور المؤقتة (6 أرقام) لأول دخول فقط. اختر كلمة مرور جديدة لحساب الفرع، وشاركها مع موظفي الفرع.', pwdHdr: 'كلمة مرور جديدة', pwdChangeT: 'تغيير كلمة المرور', pwdChangeSub: 'كلمة المرور الجديدة تسري على كل الأجهزة التي يستخدمها موظفو الفرع.',
-    curPass: 'كلمة المرور الحالية', newPass: 'كلمة المرور الجديدة', confPass: 'تأكيد كلمة المرور', showPw: 'إظهار كلمات المرور', hidePw: 'إخفاء كلمات المرور',
+    curPass: 'كلمة المرور الحالية', newPass: 'كلمة المرور الجديدة', confPass: 'تأكيد كلمة المرور',
     r1: '8 أحرف على الأقل', r2: 'تحتوي على حرف ورقم', r3: 'التأكيد مطابق', r0: 'أدخل كلمة المرور الحالية', saving: 'جارٍ الحفظ…', savePass: 'حفظ ومتابعة', savePass2: 'حفظ كلمة المرور', passSaved: 'تم حفظ كلمة المرور الجديدة',
     locT: 'حدد موقع الفرع', locOnce: 'مرة واحدة', locWarnT: 'تأكد أنك داخل الفرع الآن', locWarnB: 'يصل السائق إلى هذا الموقع. بعد التأكيد لا يتغير إلا عبر فريق التشغيل.',
     locHint: 'اسحب الدبوس أو اضغط على الخريطة لضبطه على مدخل الفرع.', useMine: 'استخدم موقعي الحالي', confirmLoc: 'تأكيد الموقع', locating: 'جارٍ تحديد موقعك…',
