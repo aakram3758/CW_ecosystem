@@ -59,6 +59,10 @@ export const ar = {
     phonePlaceholder: '5X XXX XXXX',
     noChains: 'لا توجد سلاسل متاحة. تواصل مع فريق التشغيل.',
     unsupportedRole: 'هذا الحساب غير مخصّص لتطبيق الفرع أو السائق.',
+    privacy: 'سياسة الخصوصية', deleteAccount: 'حذف الحساب', deleteQ: 'حذف الحساب؟',
+    deleteB: 'سنفتح لك رسالة بريد جاهزة لطلب حذف حسابك وبياناته. أرسلها، وسيحذف فريق التشغيل الحساب خلال 30 يومًا.',
+    deleteYes: 'متابعة', deleteSubject: 'طلب حذف حساب — Clouds Water', deleteBody: 'أرغب في حذف حسابي وبياناته من تطبيق Clouds Water.',
+    deleteNoMail: 'لا يوجد تطبيق بريد على الجهاز. أرسل طلب الحذف إلى:',
     forgotNoPhone: 'تواصل مع فريق التشغيل لإعادة تعيين كلمة المرور.',
     // Neither design drew a "hide" label for a single password field — every password eye uses this
     // beside `showPass` (driver sign-in: `driver.showPw`). It is worded off `showPass`

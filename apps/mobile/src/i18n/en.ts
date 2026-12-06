@@ -42,6 +42,10 @@ export const en = {
     phonePlaceholder: '5X XXX XXXX',
     noChains: 'No chains are available. Contact the Operations team.',
     unsupportedRole: 'This account cannot use the branch or driver app.',
+    privacy: 'Privacy policy', deleteAccount: 'Delete account', deleteQ: 'Delete your account?',
+    deleteB: 'We will open a ready email asking to delete your account and its data. Send it, and the Operations team will delete the account within 30 days.',
+    deleteYes: 'Continue', deleteSubject: 'Account deletion request — Clouds Water', deleteBody: 'I would like my Clouds Water account and its data deleted.',
+    deleteNoMail: 'There is no mail app on this device. Send the deletion request to:',
     forgotNoPhone: 'Contact the Operations team to reset your password.',
     // Neither design drew a "hide" label for a single password field — every password eye uses this
     // beside `showPass` (driver sign-in: `driver.showPw`). It is worded off `showPass`

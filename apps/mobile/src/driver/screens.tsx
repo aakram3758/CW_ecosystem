@@ -6,6 +6,7 @@ import { Button, Card, ErrorLine, Label, Screen, Sheet, Title, Segmented, Motion
 import { Icon } from './icons';
 import { DistrictHeader } from './home';
 import { errorMessage } from '@/data/errors';
+import { openPrivacy, requestAccountDeletion } from '@/data/legal';
 import { interpolate } from '@/i18n/copy';
 const navy = '#0B2340', gold = '#E8CE84', white = '#FFFFFF', logoutRed = '#B3382C', successGreen = '#46C489', successRed = '#F49A90', successLine = 'rgba(255,255,255,.07)', successGoldLine = 'rgba(232,206,132,.2)', successWhite = 'rgba(255,255,255,.82)', successNote = 'rgba(255,255,255,.08)', successTrack = 'rgba(255,255,255,.14)';
 const successRings = { full: 'rgba(70,196,137,.18)', partial: 'rgba(232,206,132,.18)', failed: 'rgba(244,154,144,.18)' };
@@ -54,7 +55,7 @@ export function NotificationsScreen() {
 
 export function AccountScreen() {
   const data = useDriver(); const f = useDriverFormat(); const { copy } = usePreferences(); const auth = useAuth();
-  const [logout, setLogout] = useState(false); const [busy, setBusy] = useState(false); const [error, setError] = useState<unknown>(null);
+  const [logout, setLogout] = useState(false); const [deleting, setDeleting] = useState(false); const [busy, setBusy] = useState(false); const [error, setError] = useState<unknown>(null);
   const driver = data.context.driver; const name = f.local(driver.full_name, driver.full_name_en);
   async function leave() { setBusy(true); setError(null); try { await auth.signOut(); } catch (error) { setError(error); setBusy(false); } }
   return <PageFrame title={f.t.accTitle} footer={<BottomNav />} contentStyle={{ paddingBottom: 32 }}>
@@ -63,15 +64,18 @@ export function AccountScreen() {
       <View style={[styles.row, { gap: 10 }]}><View style={[styles.grow, { paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: f.colors.surface2 }]}><Muted style={[styles.bold, { fontSize: 13 }]}>{f.t.mobileLabel}</Muted><Title style={{ fontSize: 15 }}>{f.phone(driver.phone)}</Title></View>{driver.cities ? <View style={[styles.grow, { paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: f.colors.surface2 }]}><Muted style={[styles.bold, { fontSize: 13 }]}>{f.t.cityLabel}</Muted><Title style={{ fontSize: 15 }}>{f.local(driver.cities.name_ar, driver.cities.name_en)}</Title></View> : null}</View>
     </Card>
     <DriverPreferences />
-    <Card style={{ borderRadius: 20, padding: 0, gap: 0, overflow: 'hidden' }}><AccountAction icon="password" label={f.t.changePw} onPress={() => data.setPage('pwd')} />{data.context.opsPhone ? <AccountAction icon="headset" label={f.t.contactOps} onPress={data.openOps} /> : null}<AccountAction icon="sign-out" label={f.t.logout} danger onPress={() => setLogout(true)} /></Card>
+    <Card style={{ borderRadius: 20, padding: 0, gap: 0, overflow: 'hidden' }}><AccountAction icon="password" label={f.t.changePw} onPress={() => data.setPage('pwd')} />{data.context.opsPhone ? <AccountAction icon="headset" label={f.t.contactOps} onPress={data.openOps} /> : null}<AccountAction icon="lock-simple" label={copy.shared.privacy} onPress={openPrivacy} /><AccountAction icon="user-minus" label={copy.shared.deleteAccount} danger last={false} onPress={() => setDeleting(true)} /><AccountAction icon="sign-out" label={f.t.logout} danger onPress={() => setLogout(true)} /></Card>
     <Muted style={{ textAlign: 'center', fontSize: 13 }}>{f.t.version}</Muted>
     {logout ? <Sheet onClose={() => { if (!busy) setLogout(false); }}><View style={[styles.row, { gap: 14 }]}><Tile icon="sign-out" size={56} radius={18} iconSize={30} color={f.colors.dangerText} background={f.colors.dangerSoft} /><View style={styles.grow}><Title style={{ fontSize: 20 }}>{f.t.logoutQ}</Title><Muted>{f.t.logoutBody}</Muted></View></View>
       {error ? <ErrorLine>{errorMessage(error, copy, 'driver')}</ErrorLine> : null}
       <Button textColor={white} fontSize={18} style={{ height: 58, borderRadius: 16, backgroundColor: logoutRed }} busy={busy} disabled={busy} label={f.t.logout} onPress={() => void leave()} /><Button tone="outline" disabled={busy} style={{ height: 52, borderRadius: 16, backgroundColor: 'transparent' }} label={f.t.cancel} onPress={() => setLogout(false)} /></Sheet> : null}
+    {/* Nothing is deleted here: this opens an email asking the company to delete the account. */}
+    {deleting ? <Sheet onClose={() => setDeleting(false)}><View style={[styles.row, { gap: 14 }]}><Tile icon="user-minus" size={56} radius={18} iconSize={30} color={f.colors.dangerText} background={f.colors.dangerSoft} /><View style={styles.grow}><Title style={{ fontSize: 20 }}>{copy.shared.deleteQ}</Title><Muted>{copy.shared.deleteB}</Muted></View></View>
+      <Button textColor={white} fontSize={18} style={{ height: 58, borderRadius: 16, backgroundColor: logoutRed }} label={copy.shared.deleteYes} onPress={() => { setDeleting(false); requestAccountDeletion(`${name} — ${f.phone(driver.phone)}`, copy); }} /><Button tone="outline" style={{ height: 52, borderRadius: 16, backgroundColor: 'transparent' }} label={f.t.cancel} onPress={() => setDeleting(false)} /></Sheet> : null}
   </PageFrame>;
 }
-function AccountAction({ icon, label, danger, onPress }: { icon: string; label: string; danger?: boolean; onPress: () => void }) {
-  const { colors } = usePreferences(); return <Pressable accessibilityRole="button" onPress={onPress} style={[styles.row, { minHeight: 60, paddingHorizontal: 16, borderBottomWidth: danger ? 0 : 1, borderBottomColor: colors.line }]}><Icon name={icon} color={danger ? colors.dangerText : colors.primary} /><Title style={[styles.grow, { fontSize: 16, color: danger ? colors.dangerText : colors.text }]}>{label}</Title>{!danger ? <Icon name="fwd" size={16} color={colors.muted} /> : null}</Pressable>;
+function AccountAction({ icon, label, danger, last = danger, onPress }: { icon: string; label: string; danger?: boolean; last?: boolean; onPress: () => void }) {
+  const { colors } = usePreferences(); return <Pressable accessibilityRole="button" onPress={onPress} style={[styles.row, { minHeight: 60, paddingHorizontal: 16, borderBottomWidth: last ? 0 : 1, borderBottomColor: colors.line }]}><Icon name={icon} color={danger ? colors.dangerText : colors.primary} /><Title style={[styles.grow, { fontSize: 16, color: danger ? colors.dangerText : colors.text }]}>{label}</Title>{!danger ? <Icon name="fwd" size={16} color={colors.muted} /> : null}</Pressable>;
 }
 function DriverPreferences() {
   const p = usePreferences(); const data = useDriver(); const t = p.copy.driver;
