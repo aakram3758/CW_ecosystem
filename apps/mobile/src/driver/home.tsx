@@ -1,4 +1,5 @@
-﻿import { Image, Pressable, View } from 'react-native';
+﻿import { useState } from 'react';
+import { Image, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Skeleton } from './visual';
 import { Button, Card, Label, Screen, Segmented, Title, press, useShadows } from './visual';
@@ -15,6 +16,9 @@ export function HomeScreen() {
   const off = data.context.offToday; const noPlan = !data.rows.length;
   const kinds = [...data.rows.filter(r => stopState(r, data.today) !== 'todo').sort((a, b) => (a.last_attempt_at ?? '').localeCompare(b.last_attempt_at ?? '')), ...data.rows.filter(r => stopState(r, data.today) === 'todo')].map(r => stopState(r, data.today));
   const done = kinds.filter(k => k !== 'todo').length; const groups = groupStops(data.rows, f.language);
+  // The refetch happens behind data already on screen, so without this the button showed nothing.
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = () => { setRefreshing(true); void data.retry().finally(() => setRefreshing(false)); };
   const loading = data.day.isPending; const error = data.day.isError || data.contextError;
   const head = error ? t.planTitle : off ? t.offHead : noPlan ? t.noPlanHead : interpolate(t.head, { n: data.rows.length });
   const nextRow = data.next.data ? <Pressable accessibilityRole="button" onPress={() => data.setPage('upcoming')} style={[styles.row, { borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.surface2, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14, minHeight: 64 }]}>
@@ -38,7 +42,7 @@ export function HomeScreen() {
       {loading ? <LoadingCards home /> : error ? <ErrorState home onRetry={() => void data.retry()} /> : off || noPlan ? <>
         <View style={{ alignItems: 'center', gap: 12, paddingVertical: 6, paddingHorizontal: 4 }}><Tile icon={off ? 'coffee' : 'clipboard-text'} size={68} radius={22} iconSize={36} color={off ? colors.accent : colors.primary} background={off ? colors.accentSoft : colors.primarySoft} />
           <Label style={{ fontSize: 16, textAlign: 'center' }}>{off ? t.offBody : t.noPlanBody}</Label>
-          {!off ? <View style={{ flexDirection: 'row', gap: 10, width: '100%' }}><Button tone="outline" label={t.refresh} icon="arrows-clockwise" iconSize={15} fontSize={15} onPress={() => void data.retry()} style={{ flex: 1, height: 54, paddingHorizontal: 0 }} />
+          {!off ? <View style={{ flexDirection: 'row', gap: 10, width: '100%' }}><Button tone="outline" label={t.refresh} icon="arrows-clockwise" iconSize={15} fontSize={15} busy={refreshing} disabled={refreshing} onPress={refresh} style={{ flex: 1, height: 54, paddingHorizontal: 0 }} />
             {data.context.opsPhone ? <Button label={t.contactOps} icon="headset" iconSize={15} fontSize={15} onPress={data.openOps} style={{ flex: 1, height: 54, paddingHorizontal: 0 }} /> : null}</View> : null}</View>
         {off ? <>{nextRow}<OpsButton /></> : null}
       </> : <>

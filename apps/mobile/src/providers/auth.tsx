@@ -69,6 +69,16 @@ export function AuthProvider({ children }: PropsWithChildren) {
       return data;
     },
   });
+  // Ops deactivating this account (migration 25) reaches an open app at once: the profile is read
+  // again, `active` is false, and the rejection below signs out with "account disabled".
+  const userId = session?.user.id;
+  useEffect(() => {
+    if (!userId) return;
+    const channel = supabase.channel(`profile-${userId}`).on('postgres_changes',
+      { event: 'UPDATE', schema: 'public', table: 'profiles', filter: `id=eq.${userId}` },
+      () => { void queryClient.invalidateQueries({ queryKey: ['profile', userId] }); }).subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [queryClient, userId]);
   const profile = session ? profileQuery.data ?? null : null;
   const rejection: Notice | null = !profile ? null : !profile.active ? 'accountInactive'
     : profile.role !== 'branch' && profile.role !== 'driver' ? 'unsupportedRole'

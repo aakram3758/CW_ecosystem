@@ -11,7 +11,7 @@
 import { Alert, Linking } from 'react-native';
 import type { Copy } from '@/i18n/copy';
 
-export const PRIVACY_URL = 'https://cloudswater-dashboard-claude.vercel.app/privacy.html';
+export const PRIVACY_URL = 'https://cloudswater-dashboard-live.vercel.app/privacy.html';
 export const CONTACT_EMAIL = 'sultan@cloudswater.co';
 
 export function openPrivacy() {

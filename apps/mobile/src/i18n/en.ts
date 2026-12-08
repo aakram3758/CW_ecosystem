@@ -70,7 +70,7 @@ export const en = {
   },
   branch: {
     next: 'Continue', splashA: 'Easier pickups for your branch',
-    loginTitle: 'Welcome, branch team', loginSub: 'Log in with the branch account the Operations team sent you.',
+    loginTitle: 'Welcome', loginSub: 'Log in with the branch account the Operations team sent you.',
     phone: 'Mobile number', pass: 'Password', showPass: 'Show password', login: 'Log in', loggingIn: 'Logging in…', forgot: 'Forgot password?',
     errPhone: 'Enter a 9-digit mobile number starting with 5.', errPass: 'Enter the password.', loginOff: 'No connection. Check the internet and try again.', sharedNote: 'One shared account for all branch staff.',
     chainPh: 'Select chain', errChain: 'Select the chain.', errBranch: 'Enter the branch number.', passHint: 'First login? Use the 6-digit temporary password from Operations.', badLogin: 'Chain, branch number or password is wrong. {n} of 5 attempts left.', lockMsg: 'Login is paused after 5 wrong attempts. Try again in 15 minutes, or contact Operations.',

@@ -30,7 +30,7 @@ const Web = WebView as unknown as ComponentType<ComponentProps<typeof WebView> &
  * OpenStreetMap's tile policy asks apps to send a Referer that identifies them. A page loaded
  * from an HTML string has none, so it is given the dashboard's address as its base URL.
  */
-const BASE_URL = 'https://cloudswater-dashboard-claude.vercel.app/';
+const BASE_URL = 'https://cloudswater-dashboard-live.vercel.app/';
 
 function mapPage(options: { interactive: boolean; center: Point; zoom: number; background: string;
   navy: string; gold: string; dot: string; ring: string; state: object }): string {
