@@ -11,7 +11,7 @@ so the two apps can never disagree.
 | Folder | What |
 | --- | --- |
 | `migrations/` | The schema, applied in order (01 → 24). File versions match the live migration history 1:1. 01–24 are applied to the live project (24, `20261122181353_audit_fixes.sql`, on 22 Nov 2026). |
-| `functions/` | Edge Functions `create-account` and `reset-password` (JWT required, staff only), and `sign-in` and `chains` (no JWT — the branch + driver apps call them before there is a session). `chains` returns the active chains and `app_settings.ops_phone` for «نسيت كلمة المرور؟». |
+| `functions/` | Edge Functions `create-account` and `reset-password` (JWT required, staff only), and `sign-in` and `chains` (no JWT — the branch + driver apps call them before there is a session). `chains` returns the active chains and `app_settings.ops_phone` for «نسيت كلمة المرور؟». `push` (no JWT, a shared secret instead) is called by the database only: it sends new notifications to phones — see *Push notifications* below. |
 | `seed/demo.sql` | Demo branches, drivers and 40 requests in every state, dated relative to the day it runs. Already loaded. |
 | `tests/lifecycle.sql` | 98 end-to-end checks as GM / supervisor / branch / driver, including the rules of migrations 21, 23 and 24. Runs in one transaction and rolls back. Expects the demo seed data. Run with `psql -f` (it uses psql meta-commands). |
 | `tests/phase2.sql` | Checks for 13–16 (morning notice, sign-in lock, temporary passwords) and 24 (a reset ends every session). Ends with a deliberate error that rolls back; the message says `ALL CHECKS PASSED`. |
@@ -93,6 +93,7 @@ Staff: `staff_late_branches`, `staff_report_v2`, `staff_create_request`, `staff_
 `staff_driver_overview`, `staff_reason_usage`, `staff_set_driver_day`, `staff_set_material_manager`.
 Branch app: `branch_set_location`, `branch_create_request`, `branch_update_request`, `branch_cancel_request`.
 Driver app: `driver_record_outcome`. Everyone: `mark_notifications_read`, `mark_notification_read` (one notification, when it is opened), `complete_password_change`.
+Branch + driver apps: `register_push_token(p_token, p_platform, p_language)` (raises `NOT_ALLOWED`, `INVALID_TOKEN`) and `unregister_push_token(p_token)`.
 
 Errors come back as UPPER_SNAKE codes in the message (e.g. `DUPLICATE_OPEN_REQUEST`, `REASON_REQUIRED`) for the apps to translate.
 
@@ -100,6 +101,28 @@ The branch RPCs raise: `NOT_ALLOWED`, `LOCATION_REQUIRED`, `LOCATION_ALREADY_SET
 after that only the dashboard moves it), `INVALID_LOCATION`, `KG_REQUIRED`, `KG_TOO_LARGE` (the ceiling is 5,000 kg,
 enforced in both create and update), `CONTACT_REQUIRED`, `INVALID_PHONE`, `SUBTYPE_REQUIRED`, `MATERIAL_INACTIVE`, `INVALID_PHOTO`,
 `DUPLICATE_OPEN_REQUEST` (with the open request's number in `detail`, also when two creates race) and `INVALID_STATUS`.
+
+## Push notifications (migration 26)
+
+Every new `public.notifications` row also pops up on the phone of a branch or driver who signed in on the app and
+allowed notifications. The app registers its Expo push token (`push_tokens`, one row per phone, with its language);
+an `AFTER INSERT` statement trigger posts the new ids with pg_net to the `push` Edge Function, which sends them to
+the Expo push service in each phone's language and saves the tickets. Every 30 minutes (cron `push-receipts`) the
+function reads Expo's receipts; a token Expo reports as `DeviceNotRegistered` is deleted. A send failure never
+touches the notification: the in-app list stays the truth. Logs: Edge Functions → `push` → Logs
+(`InvalidCredentials` there means the FCM / APNs credentials on EAS are missing).
+
+Setup, once per project (until the two Vault secrets exist the trigger does nothing):
+
+1. Apply the migration. Deploy the function:
+   `npx supabase functions deploy push --project-ref vuotbcicuhzjmtmudwgs --no-verify-jwt`
+2. Pick a long random secret and set it on the function:
+   `npx supabase secrets set PUSH_WEBHOOK_SECRET=<secret> --project-ref vuotbcicuhzjmtmudwgs`
+3. In the SQL editor, store the same secret and the function's URL in Vault:
+   ```sql
+   select vault.create_secret('https://vuotbcicuhzjmtmudwgs.supabase.co/functions/v1/push', 'push_function_url');
+   select vault.create_secret('<secret>', 'push_webhook_secret');
+   ```
 
 ## Running the tests again
 
