@@ -15,7 +15,6 @@ import { OutcomeScreen } from './outcome';
 import { HistoryScreen } from './history';
 import { AccountScreen, NextPlanScreen, NotificationsScreen, SuccessScreen } from './screens';
 import { PasswordScreen } from './password';
-import { usePushTap } from '@/data/push';
 import { ErrorState, LoadingCards, Muted, Tile, openDeviceUrl, styles, useDriverFormat } from './shared';
 
 const offlineRed = '#EF6B5E', offlineGold = '#E8CE84', offlineInk = '#0B1B2E', offlineWhite = '#FFFFFF';
@@ -24,8 +23,6 @@ const startupNavy = '#0B2340', startupLine = 'rgba(255,255,255,.08)', startupGol
 function DriverNavigation() {
   const data = useDriver(); const f = useDriverFormat();
   const [opsError, setOpsError] = useState(false);
-  // Not while an outcome is being sent: that page must not be left mid-send.
-  usePushTap(!data.sending, () => data.setPage('notifications'));
   useEffect(() => { setOpsError(false); }, [data.ops]);
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {

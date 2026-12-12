@@ -1058,7 +1058,7 @@ export type Database = {
       mark_notification_read: { Args: { p_id: number }; Returns: undefined }
       mark_notifications_read: { Args: never; Returns: undefined }
       register_push_token: {
-        Args: { p_language: string; p_platform: string; p_token: string }
+        Args: { p_language: string; p_platform?: string; p_token: string }
         Returns: undefined
       }
       set_temp_password: {

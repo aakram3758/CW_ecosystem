@@ -1,4 +1,5 @@
-import type { PropsWithChildren } from 'react';
+import { useEffect, type PropsWithChildren } from 'react';
+import { askPushPermission } from '@/data/push';
 import { View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { PreferencesProvider, usePreferences } from '@/providers/preferences';
@@ -27,5 +28,7 @@ function ReadyProviders({ children }: PropsWithChildren) {
 }
 
 export function AppProviders({ children }: PropsWithChildren) {
+  // Notification permission is asked the first time the app opens, before sign-in (see `data/push`).
+  useEffect(() => { void askPushPermission(); }, []);
   return <PreferencesProvider><ReadyProviders>{children}</ReadyProviders></PreferencesProvider>;
 }

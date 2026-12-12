@@ -300,7 +300,7 @@ send that failed, with the photo and the typed values kept · «تُعاد جد�
    *is* the canvas's. Redrawing the forced one touches the driver's flow too, so it is a decision of
    its own and not a bug.
 6. **A deferred decision.** The branch is a single route, so a notification cannot deep-link to one
-   request. Decided when notifications are built — now done, see bite 2's note on the single route.
+   request. Decided when notifications are built.
 
 **The one bug a device found that review could not:** the app reloaded itself forever at launch,
 because boot asked native for a right-to-left direction and then reloaded to apply it, while a JS
@@ -363,9 +363,6 @@ approved design, but it means there is no route per screen. A push notification 
 request therefore cannot deep-link to it — it has to land on `/branch` and set state. Notifications are
 deferred, so decide this when they are built, not before: either give the branch nested routes then, or
 accept an app that opens on home and selects the request itself.
-**Decided with push (migration 26): the second.** A tapped push lands on `/branch`, reads that notification
-and opens its request's details when the branch has it, else the notifications page (`openFromPush` in
-`src/branch/state.tsx`). The driver's tap opens its notifications page.
 
 ### Bite 2.5 — the first design round
 
@@ -646,7 +643,7 @@ The branch's login is `b-<chain code>-<branch number>@branches.cloudswater.co`.
 
 ## Deferred — not in this phase
 
-store publishing and EAS builds (the Apple / Google / Expo accounts are
+Push notifications (in-app only for now) · store publishing and EAS builds (the Apple / Google / Expo accounts are
 being set up in the client's name; testing is on Ahmed's own devices with Expo Go or a development build) ·
 the Excel branch-import script.
 

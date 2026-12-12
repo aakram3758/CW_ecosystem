@@ -93,7 +93,7 @@ Staff: `staff_late_branches`, `staff_report_v2`, `staff_create_request`, `staff_
 `staff_driver_overview`, `staff_reason_usage`, `staff_set_driver_day`, `staff_set_material_manager`.
 Branch app: `branch_set_location`, `branch_create_request`, `branch_update_request`, `branch_cancel_request`.
 Driver app: `driver_record_outcome`. Everyone: `mark_notifications_read`, `mark_notification_read` (one notification, when it is opened), `complete_password_change`.
-Branch + driver apps: `register_push_token(p_token, p_platform, p_language)` (raises `NOT_ALLOWED`, `INVALID_TOKEN`) and `unregister_push_token(p_token)`.
+Branch + driver apps: `register_push_token(p_token, p_language, p_platform = 'android')` (raises `NOT_ALLOWED`, `INVALID_TOKEN`) and `unregister_push_token(p_token)`.
 
 Errors come back as UPPER_SNAKE codes in the message (e.g. `DUPLICATE_OPEN_REQUEST`, `REASON_REQUIRED`) for the apps to translate.
 

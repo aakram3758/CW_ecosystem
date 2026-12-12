@@ -44,7 +44,8 @@ revoke all on public.push_tickets from anon, authenticated;
 
 -- One device, one account: a token already registered to someone else (another account signed in on the same
 -- phone, whose sign-out could not reach the server) moves to the caller. Called again when the language changes.
-create function public.register_push_token(p_token text, p_platform text, p_language text) returns void
+-- `p_platform` is last with a default so the first preview build, which sends only token and language, still works.
+create function public.register_push_token(p_token text, p_language text, p_platform text default 'android') returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if not coalesce((select private.my_role()) in ('branch', 'driver'), false) then

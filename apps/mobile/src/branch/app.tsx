@@ -7,13 +7,10 @@ import { LocationScreen } from './location';
 import { CreateScreen } from './create';
 import { DetailsScreen } from './details';
 import { PasswordScreen } from './password';
-import { usePushTap } from '@/data/push';
 import { AccountScreen, HomeScreen, NotificationsScreen, RequestsScreen, SuccessScreen } from './main-screens';
 
 function BranchNavigation() {
   const data = useBranch();
-  // Waits for the request list, so a tap knows whether its request is one this branch can open.
-  usePushTap(!data.loading, data.openFromPush);
   useEffect(() => {
     if (data.page === 'create') return;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {

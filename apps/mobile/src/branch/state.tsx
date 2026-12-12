@@ -7,7 +7,6 @@ import * as api from '@/data/branch-api';
 import type { ContactTarget } from './shared';
 import type { CreateRequestArgs, EditRequestArgs, RequestListRow } from '@/data/rows';
 import type { Photo } from '@/data/device';
-import type { PushTarget } from '@/data/push';
 import { ErrorState, Loading, OfflineBar, Screen } from '@/ui/components';
 import { errorMessage } from '@/data/errors';
 import { usePreferences } from '@/providers/preferences';
@@ -264,15 +263,6 @@ function useBranchState() {
     openNotification: (n: { id: number; read_at: string | null; request_id: string | null }) => {
       if (!n.read_at) readOne.mutate(n.id);
       if (n.request_id) openRequest(n.request_id);
-    },
-    /**
-     * A tapped push notification (the branch is one route, so this is its deep link): reads it, and opens its
-     * request when this branch has it, else the notifications page.
-     */
-    openFromPush: ({ notificationId, requestId }: PushTarget) => {
-      if (notificationId !== null) readOne.mutate(notificationId);
-      if (requestId && rows.some(r => r.id === requestId)) openRequest(requestId);
-      else navigate('notifs');
     },
   };
 }
