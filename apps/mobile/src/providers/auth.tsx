@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/data/supabase';
 import type { Database } from '@/data/database.types';
 import { usePreferences } from '@/providers/preferences';
+import { registerPush, unregisterPush } from '@/data/push';
 
 type Profile = Pick<Database['public']['Tables']['profiles']['Row'],
   'role' | 'display_name' | 'display_name_en' | 'must_change_password' | 'active'>;
@@ -23,7 +24,7 @@ type AuthState = {
 const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: PropsWithChildren) {
-  const { side } = usePreferences();
+  const { side, language } = usePreferences();
   const queryClient = useQueryClient();
   const [session, setSession] = useState<Session | null>(null);
   const [restoring, setRestoring] = useState(true);
@@ -85,6 +86,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     : profile.role !== side ? (side === 'branch' ? 'wrongSideBranch' : 'wrongSideDriver') : null;
 
   const signOut = useCallback(async () => {
+    await unregisterPush();
     const { error } = await supabase.auth.signOut({ scope: 'local' });
     if (error) throw error;
     queryClient.clear();
@@ -101,6 +103,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const destination = !session || !profile || rejection ? '/sign-in'
     : profile.must_change_password ? '/change-password'
     : profile.role === 'branch' ? '/branch' : '/driver';
+  // Registered again when the language changes, so pop-ups follow it.
+  useEffect(() => {
+    if (destination === '/branch' || destination === '/driver') void registerPush(language);
+  }, [destination, language]);
 
   return <AuthContext.Provider value={{
     session, profile, notice, destination,

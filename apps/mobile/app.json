@@ -83,6 +83,13 @@
           "locationFullAccuracyPermission": false,
           "motionUsagePermission": false
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/cw-mark.png",
+          "color": "#0B2340"
+        }
       ]
     ],
     "experiments": {
