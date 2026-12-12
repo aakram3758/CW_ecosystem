@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { digits, fetchChains, formatPhone, normalizePhone, signIn, SignInError, type Role } from '@/data/auth-api';
 import { errorMessage } from '@/data/errors';
+import { openPrivacy } from '@/data/legal';
 import { useAuth } from '@/providers/auth';
 import { usePreferences } from '@/providers/preferences';
 import { useOnline } from '@/providers/query';
@@ -153,6 +154,9 @@ function SignInForm() {
       <Icon name="store" size={18} color={colors.muted} tint={softFill(colors.muted)} />
       <Label style={{ fontSize: 13, color: colors.muted }}>{copy.branch.sharedNote}</Label>
     </View> : null}
+    <View style={{ marginTop: 14, alignItems: 'center' }}>
+      <TextLink label={copy.shared.privacy} onPress={openPrivacy} />
+    </View>
     {/* The language and theme icons sit in the hero (`AuthHero`), not here: a phone that opens in
         Arabic needs a way to English before it has an account. Decision in PLAN.md, stage 1. */}
   </Screen>;

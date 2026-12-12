@@ -7,7 +7,8 @@ import { usePreferences } from '@/providers/preferences';
 import { errorMessage } from '@/data/errors';
 import { Button, Card, EmptyState, ErrorState, Icon, Label, PreferencesControls, Screen, Sheet, Skeleton, TextLink, Title } from '@/ui/components';
 import { branchArtwork } from '@/ui/tokens';
-import { BranchMap } from './location';
+import { BranchMap } from './map';
+import { openPrivacy, requestAccountDeletion } from '@/data/legal';
 import { isOpen, useBranch } from './state';
 import { BottomNav, Footer, Muted, PageFrame, Pill, RequestCard, styles, Tile, useBranchFormat } from './shared';
 
@@ -244,6 +245,7 @@ export function AccountScreen() {
   const auth = useAuth();
   const contact = useContact();
   const [logout, setLogout] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [busy, setBusy] = useState(false);
   const branchName = useBranchName();
   const accountRows = [{ label: t.chain, value: f.name(data.chain) }, { label: t.branchNo, value: data.branch.branch_number },
@@ -288,6 +290,16 @@ export function AccountScreen() {
           <Tile icon="headset" size={40} /><Label style={[styles.grow, styles.bold]}>{t.contactOps}</Label>
           <Icon name={f.language === 'ar' ? 'caretL' : 'caretR'} color={colors.muted} />
         </Pressable> : null}
+        <Pressable accessibilityRole="button" onPress={openPrivacy}
+          style={[styles.row, { minHeight: 56, borderTopWidth: 1, borderTopColor: colors.line }]}>
+          <Tile icon="lock" size={40} /><Label style={[styles.grow, styles.bold]}>{copy.shared.privacy}</Label>
+          <Icon name={f.language === 'ar' ? 'caretL' : 'caretR'} color={colors.muted} />
+        </Pressable>
+        <Pressable accessibilityRole="button" onPress={() => setDeleting(true)}
+          style={[styles.row, { minHeight: 56, borderTopWidth: 1, borderTopColor: colors.line }]}>
+          <Tile icon="x-circle" size={40} color={colors.dangerText} background={colors.dangerSoft} />
+          <Label style={[styles.grow, styles.bold, { color: colors.dangerText }]}>{copy.shared.deleteAccount}</Label>
+        </Pressable>
         <Pressable accessibilityRole="button" onPress={() => setLogout(true)} style={[styles.row, { minHeight: 56, borderTopWidth: 1, borderTopColor: colors.line }]}>
           <Tile icon="out" size={40} color={colors.dangerText} background={colors.dangerSoft} /><Label style={[styles.bold, { color: colors.dangerText }]}>{t.logout}</Label>
         </Pressable>
@@ -303,6 +315,16 @@ export function AccountScreen() {
           .finally(() => setBusy(false));
       }} />
       <Button variant="branch" tone="muted" label={t.back} disabled={busy} onPress={() => setLogout(false)} />
+    </Sheet> : null}
+    {/* Nothing is deleted here: this opens an email asking the company to delete the account. */}
+    {deleting ? <Sheet onClose={() => setDeleting(false)}>
+      <Tile icon="x-circle" size={56} color={colors.dangerText} background={colors.dangerSoft} />
+      <Title style={{ fontSize: 20 }}>{copy.shared.deleteQ}</Title><Label>{copy.shared.deleteB}</Label>
+      <Button variant="branch" tone="danger" label={copy.shared.deleteYes} onPress={() => {
+        setDeleting(false);
+        requestAccountDeletion(`${f.name(data.chain)} — ${t.branchNo} ${data.branch.branch_number}`, copy);
+      }} />
+      <Button variant="branch" tone="muted" label={t.back} onPress={() => setDeleting(false)} />
     </Sheet> : null}
   </>;
 }

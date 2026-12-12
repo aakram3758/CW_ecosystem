@@ -59,6 +59,10 @@ export const ar = {
     phonePlaceholder: '5X XXX XXXX',
     noChains: 'لا توجد سلاسل متاحة. تواصل مع فريق التشغيل.',
     unsupportedRole: 'هذا الحساب غير مخصّص لتطبيق الفرع أو السائق.',
+    privacy: 'سياسة الخصوصية', deleteAccount: 'حذف الحساب', deleteQ: 'حذف الحساب؟',
+    deleteB: 'سنفتح لك رسالة بريد جاهزة لطلب حذف حسابك وبياناته. أرسلها، وسيحذف فريق التشغيل الحساب خلال 30 يومًا.',
+    deleteYes: 'متابعة', deleteSubject: 'طلب حذف حساب — Clouds Water', deleteBody: 'أرغب في حذف حسابي وبياناته من تطبيق Clouds Water.',
+    deleteNoMail: 'لا يوجد تطبيق بريد على الجهاز. أرسل طلب الحذف إلى:',
     forgotNoPhone: 'تواصل مع فريق التشغيل لإعادة تعيين كلمة المرور.',
     // Neither design drew a "hide" label for a single password field — every password eye uses this
     // beside `showPass` (driver sign-in: `driver.showPw`). It is worded off `showPass`
@@ -78,11 +82,13 @@ export const ar = {
     // [added] audit v2: the button beside a refused camera or photos permission, and the driver's own line (no gallery). 3 November 2026.
     openSettings: 'فتح الإعدادات', camDeniedDriver: 'لم نحصل على إذن الكاميرا. فعّله من إعدادات الهاتف.',
     locDenied: 'لم نحصل على إذن الموقع. فعّله من إعدادات الهاتف، أو حرّك الدبوس على الخريطة يدويًا.',
+    mapFailed: 'تعذّر تحميل الخريطة. تأكد من الاتصال بالإنترنت.',
+    locOff: 'خدمة الموقع مقفلة في جوالك. شغّلها ثم اضغط «استخدم موقعي الحالي».',
     locFailed: 'تعذّر تحديد موقعك. حرّك الدبوس على الخريطة يدويًا.',
   },
   branch: {
     next: 'متابعة', splashA: 'استلام أسهل لمواد فرعك',
-    loginTitle: 'أهلًا بفرعك', loginSub: 'سجّل الدخول بحساب الفرع الذي أرسله لك فريق التشغيل.',
+    loginTitle: 'أهلًا بكم', loginSub: 'سجّل الدخول بحساب الفرع الذي أرسله لك فريق التشغيل.',
     phone: 'رقم الجوال', pass: 'كلمة المرور', showPass: 'إظهار كلمة المرور', login: 'تسجيل الدخول', loggingIn: 'جارٍ تسجيل الدخول…', forgot: 'نسيت كلمة المرور؟',
     errPhone: 'أدخل رقم جوال من 9 أرقام يبدأ بـ 5.', errPass: 'أدخل كلمة المرور.', loginOff: 'لا يوجد اتصال. تحقق من الإنترنت ثم أعد المحاولة.', sharedNote: 'حساب واحد مشترك لكل موظفي الفرع.',
     chainPh: 'اختر السلسلة', errChain: 'اختر السلسلة.', errBranch: 'أدخل رقم الفرع.', passHint: 'أول دخول؟ استخدم كلمة المرور المؤقتة (6 أرقام) من فريق التشغيل.', badLogin: 'السلسلة أو رقم الفرع أو كلمة المرور غير صحيحة. باقي {n} من 5 محاولات.', lockMsg: 'أوقفنا الدخول مؤقتًا بعد 5 محاولات خاطئة. حاول بعد 15 دقيقة، أو تواصل مع فريق التشغيل.',
