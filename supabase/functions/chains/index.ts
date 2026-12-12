@@ -16,9 +16,10 @@ const headers = {
   ...cors,
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Content-Type': 'application/json',
-  // The list changes when ops add a chain, which is rare. Five minutes keeps the sign-in screen
-  // instant on a repeat open and keeps this public endpoint cheap to hammer.
-  'Cache-Control': 'public, max-age=300',
+  // No HTTP caching: a chain ops just added must show on the sign-in screen at once. A cached copy
+  // lives in the phone's HTTP cache, which survives closing the app, so even a short max-age hid a
+  // new chain from a branch trying to sign in. The query is one small indexed read.
+  'Cache-Control': 'no-store',
 };
 
 Deno.serve(async (req) => {
