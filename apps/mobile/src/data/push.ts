@@ -23,8 +23,10 @@ Notifications.setNotificationHandler({
 const unsupported = () => Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
 /**
- * The first time the app opens: asks only while the phone has never answered, so a refusal is not asked again
- * and every later launch does nothing. To ask at another moment, call this from there instead of `AppProviders`.
+ * When the app opens: asks while permission is missing and the system still allows asking. So the first launch
+ * asks, and after one refusal Android may allow a second ask on a later launch, then stops it; iOS asks once.
+ * Not `status === 'undetermined'`: a fresh Android 13+ install already reports `denied`, before anyone was asked.
+ * To ask at another moment, call this from there instead of `AppProviders`.
  */
 let asking: Promise<void> | null = null;
 export function askPushPermission() {
@@ -39,7 +41,7 @@ async function ask() {
     if (Platform.OS === 'android') await Notifications.setNotificationChannelAsync('default',
       { name: 'Clouds Water', importance: Notifications.AndroidImportance.HIGH });
     const permission = await Notifications.getPermissionsAsync();
-    if (permission.status === 'undetermined' && permission.canAskAgain) await Notifications.requestPermissionsAsync();
+    if (!permission.granted && permission.canAskAgain) await Notifications.requestPermissionsAsync();
   } catch { /* no pop-ups on this phone */ }
 }
 
