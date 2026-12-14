@@ -10,7 +10,7 @@ so the two apps can never disagree.
 
 | Folder | What |
 | --- | --- |
-| `migrations/` | The schema, applied in order (01 → 24). File versions match the live migration history 1:1. 01–24 are applied to the live project (24, `20261122181353_audit_fixes.sql`, on 22 Nov 2026). |
+| `migrations/` | The schema, applied in order (01 → 26). File versions match the live migration history 1:1. 01–26 are applied to the live project (26, `20261214164829_push_notifications.sql`, on 14 Dec 2026). |
 | `functions/` | Edge Functions `create-account` and `reset-password` (JWT required, staff only), and `sign-in` and `chains` (no JWT — the branch + driver apps call them before there is a session). `chains` returns the active chains and `app_settings.ops_phone` for «نسيت كلمة المرور؟». `push` (no JWT, a shared secret instead) is called by the database only: it sends new notifications to phones — see *Push notifications* below. |
 | `seed/demo.sql` | Demo branches, drivers and 40 requests in every state, dated relative to the day it runs. Already loaded. |
 | `tests/lifecycle.sql` | 98 end-to-end checks as GM / supervisor / branch / driver, including the rules of migrations 21, 23 and 24. Runs in one transaction and rolls back. Expects the demo seed data. Run with `psql -f` (it uses psql meta-commands). |
@@ -114,7 +114,7 @@ touches the notification: the in-app list stays the truth. Logs: Edge Functions 
 
 Setup, once per project (until the two Vault secrets exist the trigger does nothing):
 
-1. Apply the migration. Deploy the function:
+1. Done on 14 Dec 2026: the migration is applied and the function deployed. To deploy it again:
    `npx supabase functions deploy push --project-ref vuotbcicuhzjmtmudwgs --no-verify-jwt`
 2. Pick a long random secret and set it on the function:
    `npx supabase secrets set PUSH_WEBHOOK_SECRET=<secret> --project-ref vuotbcicuhzjmtmudwgs`

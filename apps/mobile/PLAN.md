@@ -35,15 +35,44 @@ Codex spends its on the typing.
 The brief is the ticket. It is committed so that reviewing a diff means comparing it against something written
 down beforehand, rather than against memory.
 
-`feat/mobile-app` is pushed as a backup branch. **The app does not merge into `main`** — which is what
-deploys the dashboard to Vercel — until the whole thing has been tried on a real device and Ahmed says go.
-
-One exception already happened, and it is recorded here so nobody reads the line above and assumes the
-branch is untouched: **PR #5 merged phase 0 into `main`** — the generated types, the lifted copy, icons and
-tokens, the Expo skeleton, the `chains` Edge Function and brief 01. None of the app's screens went with it.
-Everything from bite 1 onwards is on this branch only.
+**The app is on `main`.** It was built on `feat/mobile-app`: PR #5 merged phase 0, PR #7 the rest. Fixes since then land on `main`, which also deploys the dashboard to Vercel.
 
 No over-engineering. The app is small; the plan is three phases, not eight milestones.
+
+## Still open — checked 14 December 2026
+
+The one list of what is not done. Checked against the code, git and the live database; what only a phone or
+expo.dev can show is marked so. The sections below keep the detail and the history.
+
+**Test on a phone** (phase C)
+
+- [ ] Both roles end to end, both languages, both themes, the failure paths. Both have run on the live backend, but
+      no full pass is written down anywhere.
+- [ ] A change made on the dashboard reaches the open branch app (fixed in `704dcff`; the database cannot show it).
+- [ ] The branch location screen with the real map (`9ad056e`), on a branch with no confirmed pin.
+
+**Fill or fix from the dashboard** — no code
+
+- [ ] `app_settings.ops_phone` is empty.
+- [ ] Six of eight materials have no `contact_phone` (only glass and trash do).
+- [ ] 28 of 29 branches have no `name_en`.
+- [ ] The Danube chain is still spelled `Danbue` / `danbue`. Its code is part of its branches' logins, so settle it
+      before those logins are handed out.
+- [ ] The test chain `testserious` is still active, so it shows in every sign-in picker.
+- [ ] Two 14-byte photos from 29 October are still in the `request-photos` bucket.
+
+**App, waiting for a decision or a need**
+
+- [ ] The forced password screen is still the shared shell, not the canvas's drawing. Ahmed's decision.
+- [ ] Copy for rare failures: in the branch app a refused dialer or WhatsApp says nothing; the driver app shows its
+      generic message. Written if someone meets one.
+
+**Push notifications** — the database and the function are live; the two secrets and a phone test are left. See *Phase D*.
+
+**Store and tools**
+
+- [ ] Publishing to the stores; see *Store builds*.
+- [ ] The Excel branch-import script. Deferred.
 
 ## Stack
 
@@ -248,11 +277,8 @@ each one before the next starts.
 
 ### Where the branch app stands — 29 October 2026
 
-**Development on the branch app is closed.** Bites 1, 2, 2.5, 3a and 3b are done and the app runs
-entirely on the live project — `src/data/mock/` is deleted. It has been walked end to end on a real
-phone across three rounds, but every one of those rounds was on mock data: **nothing below has been
-tried against the real backend from a device yet.** The driver app is built — see *Bites 4 and 5*
-below — and not yet tried on a phone either.
+**Development on the branch app closed on this date**; fixes since then are in git. Bites 1, 2, 2.5, 3a and 3b are
+done and the app runs entirely on the live project — `src/data/mock/` is deleted.
 
 #### What the app does, all of it on the real backend
 
@@ -273,22 +299,19 @@ sign-in's wrong credentials, lock-out and offline · home loading and home error
 requests list empty, with the action that matches why · the offline bar at its three heights · a
 send that failed, with the photo and the typed values kept · «تُعاد جدولته بعد تعذّر الاستلام».
 
-#### What is left — none of it in the app's code
+#### What was left then, and where it stands
 
-1. **The fixes from the first real-backend test are not tried on a phone yet.** Ahmed ran
-   `testserious 201` on 29 October and found four things: the photo was not on the dashboard, a
-   visit day set from the dashboard did not reach the open app, the glass manager's number appeared
-   only after a restart, and no pop-up came. The first three are fixed in `704dcff` (below); the
-   pop-up is the deferred push work. To confirm: upload a new photo and check its size in
-   `storage.objects` is no longer 14 bytes, then change a request from the dashboard with the app
-   open. The dashboard's photo view only appears once it is merged to `main`.
-2. **Three things to fill from the dashboard.** `app_settings.ops_phone` is empty and five of six
-   materials have no `contact_phone`, so the contact button correctly hides in most places; all 23
-   branches have a null `name_en`, so the English label falls back to the district; and the
-   `testserious` and `danbue` chains are still active and show in the picker. The two branches with
-   no confirmed pin are both on `testserious`, and migration 17 allows one confirmation ever — so
-   those two are the only way left to reach the location screen at all. **Do not deactivate that
-   chain until the location screen has been tested.**
+Open items are in *Still open* at the top; this keeps the reasons.
+
+1. **The first real-backend test, 29 October.** Ahmed ran `testserious 201` and found four things: the photo was
+   not on the dashboard, a visit day set from the dashboard did not reach the open app, the glass manager's number
+   appeared only after a restart, and no pop-up came. The first three were fixed in `704dcff`. The photo fix is
+   confirmed: no file uploaded after that day is under 100 bytes. The live update still needs a look on a phone.
+   The pop-up is phase D.
+2. **Data to fill from the dashboard.** Still open. The contact button correctly hides while a number is missing,
+   and the English label falls back to the district. Five branches have no confirmed pin (four on `danbue`, one on
+   `testserious`), and migration 17 allows a branch one confirmation ever, so keep one of them to test the location
+   screen with.
 3. **Copy that does not exist.** Nothing is drawn for the clipboard, the dialer or WhatsApp
    refusing to open, so those fail silently. The canvas never dialled, so it never had to say so.
    It gets written if Ahmed meets it on a real phone.
@@ -300,7 +323,7 @@ send that failed, with the photo and the typed values kept · «تُعاد جد�
    *is* the canvas's. Redrawing the forced one touches the driver's flow too, so it is a decision of
    its own and not a bug.
 6. **A deferred decision.** The branch is a single route, so a notification cannot deep-link to one
-   request. Decided when notifications are built.
+   request. Settled in phase D: a tap only opens the app.
 
 **The one bug a device found that review could not:** the app reloaded itself forever at launch,
 because boot asked native for a right-to-left direction and then reloaded to apply it, while a JS
@@ -360,8 +383,8 @@ notifications · account.
 `/branch` and switch on state in `src/branch/app.tsx`, the way the prototype itself works, with the
 Android back button handled per screen. Nothing is wrong with it and it keeps the screens close to the
 approved design, but it means there is no route per screen. A push notification that should open one
-request therefore cannot deep-link to it — it has to land on `/branch` and set state. Notifications are
-deferred, so decide this when they are built, not before: either give the branch nested routes then, or
+request therefore cannot deep-link to it — it has to land on `/branch` and set state. Push is being built
+in phase D, so this is decided there: either give the branch nested routes then, or
 accept an app that opens on home and selects the request itself.
 
 ### Bite 2.5 — the first design round
@@ -495,8 +518,8 @@ history empty.
 **Built in one pass on the live backend, not on mock data** — Ahmed's call: the backend exists, and
 building the data states on a mock means drawing them twice. Brief `briefs/08-driver-app.md`; Codex
 wrote it, Claude reviewed every file and fixed what is listed in the commit. Every screen and every
-state above is in `src/driver/`. **Not tried on a phone yet.** To test: from the dashboard, assign
-requests for today to the driver «احمد اكرم» (glass), then sign in on the Driver side.
+state above is in `src/driver/`. **Used on the live backend on 3 November 2026:** a driver account recorded five
+outcomes, three with a photo. The full pass is phase C.
 
 Decided on the way, each because the database or the phone says otherwise than the canvas:
 
@@ -554,10 +577,60 @@ Mock data out, Supabase in. Reads go through RLS, every write goes through an RP
       home loading / error / no requests, the offline retry bar, send failed while offline, and a
       request being rescheduled after a failed pickup
 
-## Phase C — device testing, then one push
+## Phase C — device testing
 
-Both roles on real accounts, both languages, both themes, the failure paths included. Then — and only on Ahmed's
-word — `feat/mobile-app` is pushed and a PR opened.
+- [x] Merge to `main`: PR #7. It was meant to wait for this phase; it went in before a full pass was recorded.
+- [x] Fixes from use since then: PRs #8 to #11 and the commits after them.
+- [ ] The full pass: both roles on real accounts, both languages, both themes, the failure paths included.
+
+## Phase D — push notifications (started 12 December 2026)
+
+Until now notifications were in-app only: the database writes every one to `notifications`, and the apps show it
+while they are open (realtime). Nothing reaches a phone that is closed or in the background — that was the
+"no pop-up" of the 29 October test. This phase adds the push path on top of the same table; the in-app list stays
+as it is.
+
+**Decided (12 December 2026):**
+
+- The app asks for the notification permission **the first time it opens**, before sign-in. The token is
+  registered after sign-in, since it belongs to an account.
+- **Every** notification kind is pushed.
+- Tapping a notification **only opens the app** on its usual screen; it does not navigate anywhere. That also
+  settles the single-route question of bite 2 for now.
+
+- Sending goes **through an Edge Function**, not straight from the database to Expo (13 December 2026). It costs a
+  one-time setup, and in return it deletes the tokens of phones that removed the app and logs why a send failed.
+
+**In the code** — branch `feat/mobile-first-release`, together with the screen fixes of 13 December:
+
+- [x] Migration 26 (`20261214164829_push_notifications.sql`): `push_tokens` and `push_tickets` (RLS on, no client
+      access), `register_push_token` / `unregister_push_token`, an `AFTER INSERT` trigger on `notifications` that
+      hands the new ids to the function with `pg_net`, and the cron job `push-receipts` every 30 minutes. Live
+      since 14 December, checked there in a rolled-back transaction.
+- [x] Edge Function `push` (live since 14 December): sends through the Expo push service in each phone's language, deletes tokens Expo
+      reports as `DeviceNotRegistered`, and logs the other errors.
+- [x] App: `expo-notifications`, the permission asked on first open, the Expo token registered after sign-in and
+      removed at sign-out, a high-importance Android channel, no tap handler. `google-services.json` stays out of
+      the repo: `app.config.ts` reads it from the `GOOGLE_SERVICES_JSON` EAS file variable (set for `preview` and
+      `production`). Keep a copy of it in `apps/mobile/` (gitignored) before `eas update`: its contents are part of
+      the fingerprint, so without it the update gets another runtime version and reaches no phone.
+- [x] `assets/notification-icon.png`: the mark in white on a transparent square. The plugin crops to a square, so
+      the wide `cw-mark.png` lost both its sides.
+- [x] iOS: only `mode: "production"` on the `expo-notifications` plugin.
+
+**Outside the code — Ahmed's or the client's:**
+
+- [ ] **Supabase secrets:** set `PUSH_WEBHOOK_SECRET` on the function, then store it and the function's URL in Vault
+      (steps 2 and 3 in `supabase/README.md`). Until both Vault secrets exist the trigger does nothing.
+- [x] **Android:** the FCM V1 service-account key of Firebase project `clouds-water` is on EAS (12 December).
+- [ ] **A new build** from the branch. A native module cannot arrive by EAS Update, so the
+      APKs built from `main` will never receive a push.
+- [ ] **iOS:** a paid Apple Developer account; EAS creates the APNs key during the first iOS build. No iOS build
+      exists yet.
+- [ ] **Test on a real phone.** Expo Go on Android no longer receives remote push, an emulator without Google
+      Play does not either, and an iOS simulator cannot.
+- [ ] **Account owner.** The FCM key and the APNs key belong to the Expo account that owns the project. If the
+      project moves to the client's account (see *Store builds*), upload them there.
 
 ---
 
@@ -565,7 +638,7 @@ word — `feat/mobile-app` is pushed and a PR opened.
 
 Each one is a **new** migration; nothing already applied is ever edited. File versions match the live migration
 history (renamed in the audit, Nov 2026), so a new file takes the version the live project gives it when applied.
-01–24 are live; 24 is `20261122181353_audit_fixes.sql` (applied 22 Nov 2026).
+01–26 are live (checked 14 Dec 2026).
 
 | # | What | When |
 | --- | --- | --- |
@@ -578,6 +651,8 @@ history (renamed in the audit, Nov 2026), so a new file takes the version the li
 | 22 | `reasons.icon`: the Phosphor name the driver canvas draws on a failed reason's tile, set for the four failed reasons; null falls back to the app's default icon (`20261103153545_reason_icons.sql`) | phase B, applied 3 November |
 | 23 | `request_list` gains `creator_name`, `creator_name_en` and `creator_phone` for a dashboard request, through the `security definer` helper `private.request_creator`, which returns a staff profile only to a driver or staff; the driver's stop screen shows that person in place of a contact (`20261103154719_request_creator.sql`) | phase B, applied 3 November |
 | 24 | The audit's fixes (temporary password = no role, photo paths, races, inactive materials, closed private functions, a reset ends every session) and from the second audit: the sweep's `no_result` gives a driver no lasting read, and the two helpers from 21 and 23 lose PUBLIC EXECUTE (`20261122181353_audit_fixes.sql`) | audit, live 22 Nov 2026 |
+| 25 | Deactivating a driver or branch deactivates its login and ends its sessions; reactivating restores it. `profiles` joins `supabase_realtime`, so an open app signs out at once (`20261208074734_account_follows_row.sql`) | live 8 Dec 2026 |
+| 26 | Push notifications — see *Phase D* (`20261214164829_push_notifications.sql`) | phase D, live 14 Dec 2026 |
 
 All four premises were checked against the live database on 2026-10-27, not assumed:
 
@@ -617,9 +692,9 @@ Found while reading both against each other. The database wins every time.
 | | Prototype | Database |
 | --- | --- | --- |
 | Mobile number | `^5\d{8}$`, shown as `+966 55 …` | `^05[0-9]{8}$` |
-| Weight ceiling | 5,000 kg in the form | no ceiling yet — migration 18 |
-| Branch location | treated as locked after confirming | can be re-confirmed, no guard — migration 17 |
-| English branch name | shown | column doesn't exist — migration 19 |
+| Weight ceiling | 5,000 kg in the form | 5,000 kg too, since migration 18 |
+| Branch location | treated as locked after confirming | locked too, since migration 17 |
+| English branch name | shown | `branches.name_en`, since migration 19 |
 | Material codes | `cardboard`, `plastic`, `paper`, `metal`, `bread` | `card`, `plas`, `paper`, `metal`, `bread` |
 | Aluminium subtype | code `alu`, label «ألمنيوم» | code `aluminium`, label «ألومنيوم» |
 | Metal icon | drawn as a can | `materials.icon` = `hex` |
@@ -643,9 +718,8 @@ The branch's login is `b-<chain code>-<branch number>@branches.cloudswater.co`.
 
 ## Deferred — not in this phase
 
-Push notifications (in-app only for now) · store publishing and EAS builds (the Apple / Google / Expo accounts are
-being set up in the client's name; testing is on Ahmed's own devices with Expo Go or a development build) ·
-the Excel branch-import script.
+Store publishing (the Apple / Google / Expo accounts are being set up in the client's name) ·
+the Excel branch-import script. (Push notifications were here until 12 December 2026; they are phase D now.)
 
 The unified ops number and the materials' contact numbers get filled from the dashboard later. Every screen handles
 their absence: the contact button hides rather than showing a number that isn't there.
@@ -665,7 +739,7 @@ their absence: the contact button hides rather than showing a number that isn't 
 - **Reasons have both names.** The dashboard's Lists page needs the Arabic and the English text, so the apps never show
   an Arabic reason on an English screen.
 
-## Store builds (prepared Nov 2026, not run)
+## Store builds (prepared Nov 2026)
 
 `eas.json` has two profiles: `preview` (internal; Android as an APK for side-loading) and `production` (store). Build
 numbers come from EAS (`appVersionSource: remote`, `autoIncrement` on production), starting from `buildNumber` 1 /
@@ -676,7 +750,9 @@ numbers come from EAS (`appVersionSource: remote`, `autoIncrement` on production
 - **Native splash:** `cw-logo.png` at 150 wide on navy (dark `#071322`), small enough to stay inside Android 12's
   round mask. The animated JS splash follows it.
 - **Export compliance:** `ios.config.usesNonExemptEncryption: false` (the app only uses HTTPS).
-- **Still to do, under the client's Expo account** (not done here, it writes to expo.dev):
+- **Done since (Dec 2026):** the privacy policy page and the account-deletion request (`3daf2c9`), and EAS Update with
+  one channel per profile (`acd0b83`).
+- **Steps, under the client's Expo account** (the variables of step 2 are set in both environments, checked 14 December):
   1. Done (Nov 2026): `eas init` linked the project; app.json keeps only `extra.eas.projectId` and `owner` from it. Move
      the project to the client's account before the store builds if it should not stay under this one.
   2. The two build variables, for the `preview` and `production` environments, plain text (both are public keys):
