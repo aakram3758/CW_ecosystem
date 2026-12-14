@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -13,12 +13,13 @@ import { useOnline } from '@/providers/query';
 import { ContactSheet } from '@/branch/shared';
 import { showAppAlert } from '@/ui/app-alert';
 import { AuthGate } from '@/ui/auth-gate';
+import { SignUpForm } from '@/ui/sign-up-form';
 import { AuthCard, AuthField, AuthHero, AuthSelect } from '@/ui/auth-shell';
 import { Button, EmptyState, ErrorBanner, ErrorLine, ErrorState, Icon, Label, Loading,
   Screen, Segmented, TextLink } from '@/ui/components';
 import { softFill } from '@/ui/tokens';
 
-function SignInForm() {
+function SignInForm({ onSignUp }: { onSignUp: () => void }) {
   const { copy, colors, side, language, setSide } = usePreferences();
   const auth = useAuth();
   const online = useOnline();
@@ -147,6 +148,12 @@ function SignInForm() {
       <TextLink label={branch ? copy.branch.forgot : copy.driver.forgot} disabled={busy}
         onPress={() => branch && opsPhone ? setForgot(true) : showAppAlert({ title: branch ? copy.branch.forgotT : copy.driver.forgot,
           body: copy.shared.forgotNoPhone })} />
+      {/* The same line on both sides, so switching between them does not move it. */}
+      <View style={{ borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8, flexDirection: 'row',
+        flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center' }}>
+        <Label style={{ fontSize: 14, color: colors.muted }}>{copy.shared.suAsk}</Label>
+        <TextLink label={copy.shared.suTitle} disabled={busy} onPress={onSignUp} />
+      </View>
     </AuthCard>
     {forgot && opsPhone ? <ContactSheet onClose={() => setForgot(false)}
       target={{ title: copy.branch.forgotT, body: copy.branch.forgotB, phone: opsPhone, icon: 'headset' }} /> : null}
@@ -163,6 +170,12 @@ function SignInForm() {
   </Screen>;
 }
 
+function SignIn() {
+  const [signingUp, setSigningUp] = useState(false);
+  const close = useCallback(() => setSigningUp(false), []);
+  return signingUp ? <SignUpForm onClose={close} /> : <SignInForm onSignUp={() => setSigningUp(true)} />;
+}
+
 export default function SignInScreen() {
-  return <AuthGate route="/sign-in"><SignInForm /></AuthGate>;
+  return <AuthGate route="/sign-in"><SignIn /></AuthGate>;
 }

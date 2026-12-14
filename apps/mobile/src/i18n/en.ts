@@ -53,6 +53,15 @@ export const en = {
     deleteB: 'We will open a ready email asking to delete your account and its data. Send it, and the Operations team will delete the account within 30 days.',
     deleteYes: 'Continue', deleteSubject: 'Account deletion request — Clouds Water', deleteBody: 'I would like my Clouds Water account and its data deleted.',
     deleteNoMail: 'There is no mail app on this device. Send the deletion request to:',
+    // A new store asking for an account (`ui/sign-up-form`): it goes to the company by email.
+    suAsk: 'Don’t have an account?', suTitle: 'Create account', suSub: 'Send us your business details. We will contact you after the review.',
+    suCompany: 'Business or chain name', suCity: 'City', suDistrict: 'District',
+    suContact: 'Contact person', suMobile: 'Mobile number', suRequired: 'This field is required.',
+    suHow: 'We will open a ready email with your details. Send it, and after review and approval we will contact you with your sign-in details.',
+    suSend: 'Send', suHave: 'Have an account? Sign in',
+    suNextT: 'Send the email to finish', suNextB: 'Tap “Send” in your mail app. After review and approval we will contact you with your sign-in details.',
+    suSubject: 'New account request — Clouds Water', suBody: 'I would like to create a Clouds Water account.',
+    suNoMail: 'There is no mail app on this device. Send your details to:',
     forgotNoPhone: 'Contact the Operations team to reset your password.',
     // Neither design drew a "hide" label for a single password field — every password eye uses this
     // beside `showPass` (driver sign-in: `driver.showPw`). It is worded off `showPass`
