@@ -1,12 +1,9 @@
 import type { Copy } from '@/i18n/copy';
-import { interpolate } from '@/i18n/copy';
-import { SignInError, type Role } from '@/data/auth-api';
+import type { Role } from '@/data/auth-api';
 
 // These are the application error codes documented in the backend README.
 export const errorMessages = {
-  INVALID_CREDENTIALS: (copy: Copy, role: Role, attempts?: number) => attempts === undefined
-    ? copy.driver.loginErr
-    : interpolate(role === 'branch' ? copy.branch.badLogin : copy.driver.loginErrN, { n: attempts }),
+  INVALID_CREDENTIALS: (copy: Copy) => copy.shared.badLogin,
   // Sign-in is one screen for both roles now and draws one locked banner, so both get the branch
   // wording. The driver's own 'lockedTitle' / 'lockedBody' stay for its locked artboard in bite 5.
   LOCKED: (copy: Copy) => copy.branch.lockMsg,
@@ -82,6 +79,6 @@ export function errorMessage(error: unknown, copy: Copy, role: Role): string {
     return copy.shared.samePassword;
   }
   const code = errorCode(error);
-  return code ? errorMessages[code](copy, role, error instanceof SignInError ? error.attemptsLeft : undefined)
+  return code ? errorMessages[code](copy, role)
     : role === 'branch' ? copy.branch.loadErrB : copy.driver.errBody;
 }

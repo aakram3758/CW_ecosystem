@@ -12,11 +12,11 @@ const navy = '#0B2340', gold = '#E8CE84', white = '#FFFFFF', logoutRed = '#B3382
 const successRings = { full: 'rgba(70,196,137,.18)', partial: 'rgba(232,206,132,.18)', failed: 'rgba(244,154,144,.18)' };
 import { useDriver } from './state';
 import { groupStops, stopState } from './model';
-import { EmptyState, ErrorState, BottomNav, LoadingCards, Muted, PageFrame, Pill, StopCard, Tile, styles, useDriverFormat } from './shared';
+import { EmptyState, ErrorState, LoadingCards, Muted, PageFrame, Pill, StopCard, Tile, styles, useDriverFormat } from './shared';
 
 export function NextPlanScreen() {
   const data = useDriver(); const f = useDriverFormat(); const plan = data.next.data;
-  return <PageFrame title={f.t.upTitle} trailing={<Pill icon="lock-simple" iconSize={16} height={32} radius={10} padding={12}>{f.t.viewOnly}</Pill>} footer={<BottomNav />} contentStyle={data.next.isPending || data.next.isError || !plan ? { padding: 16, gap: 12 } : { paddingBottom: 32, gap: 16 }}>
+  return <PageFrame title={f.t.upTitle} motion="none" trailing={<Pill icon="lock-simple" iconSize={16} height={32} radius={10} padding={12}>{f.t.viewOnly}</Pill>} contentStyle={data.next.isPending || data.next.isError || !plan ? { padding: 16, gap: 12 } : { paddingBottom: 32, gap: 16 }}>
     {data.next.isPending ? <LoadingCards /> : data.next.isError ? <ErrorState onRetry={() => void data.next.refetch()} /> : !plan ?
       <EmptyState icon="calendar-blank" title={f.t.upEmpty} body={f.t.upEmptySub} /> : <>
         <Card style={[styles.card, styles.row, { borderRadius: 20, padding: 16, gap: 14 }]}><Tile icon="calendar-check" size={56} radius={18} iconSize={30} color={f.colors.success} background={f.colors.successSoft} />
@@ -58,7 +58,7 @@ export function AccountScreen() {
   const [logout, setLogout] = useState(false); const [deleting, setDeleting] = useState(false); const [busy, setBusy] = useState(false); const [error, setError] = useState<unknown>(null);
   const driver = data.context.driver; const name = f.local(driver.full_name, driver.full_name_en);
   async function leave() { setBusy(true); setError(null); try { await auth.signOut(); } catch (error) { setError(error); setBusy(false); } }
-  return <PageFrame title={f.t.accTitle} footer={<BottomNav />} contentStyle={{ paddingBottom: 32 }}>
+  return <PageFrame title={f.t.accTitle} motion="none" contentStyle={{ paddingBottom: 32 }}>
     <Card style={{ padding: 16, borderRadius: 20 }}><View style={[styles.row, { gap: 14 }]}><View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: navy, alignItems: 'center', justifyContent: 'center' }}><Title style={{ fontSize: 26, color: gold }}>{name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('')}</Title></View>
       <View style={[styles.grow, { gap: 2 }]}><Title style={{ fontSize: 20 }}>{name}</Title>{driver.materials ? <View style={[styles.row, { gap: 6 }]}><Icon name="truck" size={18} color={f.colors.muted} /><Muted style={[styles.bold, { fontSize: 14, flexShrink: 1 }]}>{interpolate(f.t.truckLine, { material: f.local(driver.materials.name_ar, driver.materials.name_en) })}</Muted></View> : null}</View></View>
       <View style={[styles.row, { gap: 10 }]}><View style={[styles.grow, { paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: f.colors.surface2 }]}><Muted style={[styles.bold, { fontSize: 13 }]}>{f.t.mobileLabel}</Muted><Title style={{ fontSize: 15 }}>{f.phone(driver.phone)}</Title></View>{driver.cities ? <View style={[styles.grow, { paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: f.colors.surface2 }]}><Muted style={[styles.bold, { fontSize: 13 }]}>{f.t.cityLabel}</Muted><Title style={{ fontSize: 15 }}>{f.local(driver.cities.name_ar, driver.cities.name_en)}</Title></View> : null}</View>

@@ -1057,6 +1057,10 @@ export type Database = {
       }
       mark_notification_read: { Args: { p_id: number }; Returns: undefined }
       mark_notifications_read: { Args: never; Returns: undefined }
+      register_push_token: {
+        Args: { p_language: string; p_platform?: string; p_token: string }
+        Returns: undefined
+      }
       set_temp_password: {
         Args: { p_password: string; p_user_id: string }
         Returns: undefined
@@ -1206,6 +1210,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      unregister_push_token: { Args: { p_token: string }; Returns: undefined }
     }
     Enums: {
       actor_kind: "staff" | "branch" | "driver" | "system"

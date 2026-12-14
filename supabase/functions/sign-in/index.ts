@@ -1,9 +1,9 @@
-// Sign-in for the branch and driver apps, with a lock: 5 wrong passwords → the login is locked for 15 minutes.
-// (Supabase's Password Verification hook would do this inside Auth, but it needs the Team plan.)
+// Sign-in for the branch and driver apps. The login_guard_* calls can lock a login after wrong passwords, but
+// migration 27 turned that off: they never lock now, and attempts_left is absent.
 // POST { email, password }
 //   200 { session: { access_token, refresh_token, expires_in, expires_at, token_type } } → app calls auth.setSession()
-//   401 { error: 'INVALID_CREDENTIALS', attempts_left }
-//   429 { error: 'LOCKED', retry_after }  (seconds)
+//   401 { error: 'INVALID_CREDENTIALS' }
+//   429 { error: 'LOCKED', retry_after }  (seconds; only if the lock is turned back on)
 //   403 { error: 'ACCOUNT_INACTIVE' }  — right password, deactivated account (no session is returned)
 // Deployed with verify_jwt = false: it is the sign-in itself, so the caller has no session yet.
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';

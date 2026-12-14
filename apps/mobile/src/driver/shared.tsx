@@ -61,7 +61,7 @@ export function Footer({ children, style }: PropsWithChildren<{ style?: StylePro
   return <View style={[{ paddingTop: 12, paddingHorizontal: 16, paddingBottom: Math.max(28, insets.bottom), gap: 8, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.line }, style]}>{children}</View>;
 }
 export function PageFrame({ title, subtitle, onBack, trailing, footer, children, contentStyle, titleSize, close = false, backDisabled, afterHeader, motion = 'fade' }: PropsWithChildren<{
-  title: string; subtitle?: ReactNode; onBack?: () => void; trailing?: ReactNode; footer?: ReactNode; contentStyle?: StyleProp<ViewStyle>; titleSize?: number; close?: boolean; backDisabled?: boolean; afterHeader?: ReactNode; motion?: 'fade' | 'up';
+  title: string; subtitle?: ReactNode; onBack?: () => void; trailing?: ReactNode; footer?: ReactNode; contentStyle?: StyleProp<ViewStyle>; titleSize?: number; close?: boolean; backDisabled?: boolean; afterHeader?: ReactNode; motion?: 'fade' | 'up' | 'none';
 }>) {
   const { t, colors } = useDriverFormat();
   return <Screen safeColor={colors.surface} motion={motion} contentStyle={[styles.body, contentStyle]} header={<><View style={[styles.row, { height: 61, paddingHorizontal: onBack ? 16 : 20, backgroundColor: colors.surface, borderBottomWidth: afterHeader ? 0 : 1, borderBottomColor: colors.line }]}>

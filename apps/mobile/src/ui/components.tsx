@@ -6,7 +6,6 @@ import Svg, { Path } from 'react-native-svg';
 import { icons } from '@/ui/icons';
 import { branchArtwork, minTouch, softFill, type as typography } from '@/ui/tokens';
 import { usePreferences } from '@/providers/preferences';
-import { useOnline } from '@/providers/query';
 import { errorMessage } from '@/data/errors';
 
 export function Label({ style, ...props }: TextProps) {
@@ -73,6 +72,14 @@ export function Button({ label, onPress, disabled = false, secondary = false, se
       {label}
     </Label>
   </Pressable>;
+}
+
+// Put first in a scroll view whose content starts with a coloured hero. When iOS bounces past
+// the top, the space it opens above the hero shows this instead of the page background, which
+// read as an empty band between the status bar and the hero.
+export function OverscrollFill({ color }: { color: string }) {
+  return <View accessible={false} pointerEvents="none"
+    style={{ position: 'absolute', top: -1000, left: 0, right: 0, height: 1000, backgroundColor: color }} />;
 }
 
 export function Screen({ children, header, footer, contentStyle, safeColor, edges }: PropsWithChildren<{
@@ -384,81 +391,14 @@ export function EmptyState({ icon = 'clip', title, body, action }: {
 }
 
 /**
- * The canvas's offline banner, which is not a block in the page but a bar floating over it:
- * `position: absolute`, `start: 12`, `end: 12`, `zIndex: 40`, `colors.navy`, `borderRadius: 16`,
- * `padding` 10 with 14 at the start, a row with `gap: 10`, and the canvas's
- * `0 10px 30px rgba(0,0,0,.25)` lift. Inside: `wifiOff` in `colors.dangerText`, then `offT` at 14
- * bold over `offB` at 12.5 with `opacity: .75` — both in `colors.onPrimary`, because the bar is
- * navy in both themes — and a gold retry button, 44 high, `borderRadius: 12`,
- * `colors.gold` under `colors.navy` text, showing a spinner while `busy`.
- *
- * That button is hand-rolled rather than a `Button`, which is unusual enough to say why: `Button`
- * with `tone="gold"` draws these exact colours and the same 18px spinner, but its label is fixed at
- * 16 and the canvas's is 14. In a bar this narrow, sharing one row with an icon and two lines of
- * text, those two points are what keeps «لا يوجد اتصال بالإنترنت» on one line.
- *
- * It slides up on appearing (the canvas's `cwup`: 40px and opacity, 250ms). Native driver, both
- * properties are safe.
- *
- * `bottom` is the caller's, because the bar sits above whatever the screen has at its foot: 100 over
- * the bottom nav, 178 over a footer with buttons in it, 24 over neither. The canvas computes
- * exactly that.
- *
- * Renders nothing while online. The branch's wording promises that what was typed stays on screen;
- * the driver's promises the loaded data does — same bar, two approved sentences, chosen by `side`.
- *
- * `onRetry` is optional and the gold button appears only with it. The canvas always draws the
- * button because it only ever drew this bar over a list, but the bar is also shown on sign-in, on
- * the password screen and on the splash, where there is nothing loaded to refetch — and a retry
- * button that cannot do anything is exactly what this app does not ship.
- */
-export function OfflineBar({ bottom = 24, busy = false, onRetry }: {
-  bottom?: number; busy?: boolean; onRetry?: () => void;
-}): ReactNode {
-  const { colors, copy, side } = usePreferences();
-  const online = useOnline();
-  const progress = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    progress.setValue(0);
-    if (online) return;
-    const slide = Animated.timing(progress, { toValue: 1, duration: 250,
-      easing: Easing.out(Easing.ease), useNativeDriver: true });
-    slide.start();
-    return () => slide.stop();
-  }, [online, progress]);
-  if (online) return null;
-  return <Animated.View accessibilityRole="alert" accessibilityLiveRegion="polite"
-    style={{ position: 'absolute', start: 12, end: 12, bottom, zIndex: 40,
-      backgroundColor: colors.navy, borderRadius: 16, padding: 10, paddingStart: 14,
-      flexDirection: 'row', alignItems: 'center', gap: 10, opacity: progress,
-      transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }],
-      shadowColor: colors.overlayShadow, shadowOffset: { width: 0, height: 10 },
-      shadowOpacity: .25, shadowRadius: 30, elevation: 8 }}>
-    <Icon name="wifiOff" color={colors.dangerText} tint={softFill(colors.dangerText)} />
-    <View style={{ flex: 1 }}>
-      <Label style={{ color: colors.onPrimary, fontFamily: 'Tajawal_700Bold', fontSize: 14, lineHeight: 18.9 }}>
-        {side === 'branch' ? copy.branch.offT : copy.driver.offline}</Label>
-      <Label style={{ color: colors.onPrimary, opacity: .75, fontSize: 12.5, lineHeight: 16.875 }}>
-        {side === 'branch' ? copy.branch.offB : copy.driver.offlineSub}</Label>
-    </View>
-    {onRetry ? <Pressable accessibilityRole="button" accessibilityState={{ disabled: busy, busy }}
-      disabled={busy} onPress={onRetry} style={{ minHeight: 44, borderRadius: 12, paddingHorizontal: 14,
-        backgroundColor: colors.gold, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-      {busy ? <ActivityIndicator size={18} color={colors.navy} /> : null}
-      <Label style={{ color: colors.navy, fontFamily: 'Tajawal_800ExtraBold', fontSize: 14 }}>{copy[side].retry}</Label>
-    </Pressable> : null}
-  </Animated.View>;
-}
-
-/**
- * What draws while the app is still finding out who is signed in: the background, and the offline
- * bar if there is no connection to find out with. Nothing else, on purpose. It shows for a moment,
+ * What draws while the app is still finding out who is signed in: the background.
+ * Nothing else, on purpose. It shows for a moment,
  * straight after sign-in and at launch under the brand splash, and anything with a title in it was
  * a second splash naming the wrong side: it read «ماء الغيوم للفروع» on the driver's way in.
  */
 export function BlankScreen() {
   const { colors } = usePreferences();
-  return <View style={{ flex: 1, backgroundColor: colors.bg }}><OfflineBar /></View>;
+  return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
 }
 
 /**

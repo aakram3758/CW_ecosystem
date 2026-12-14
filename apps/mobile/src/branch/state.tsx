@@ -7,7 +7,7 @@ import * as api from '@/data/branch-api';
 import type { ContactTarget } from './shared';
 import type { CreateRequestArgs, EditRequestArgs, RequestListRow } from '@/data/rows';
 import type { Photo } from '@/data/device';
-import { ErrorState, Loading, OfflineBar, Screen } from '@/ui/components';
+import { ErrorState, Loading, Screen } from '@/ui/components';
 import { errorMessage } from '@/data/errors';
 import { usePreferences } from '@/providers/preferences';
 
@@ -224,9 +224,8 @@ function useBranchState() {
     /** The details screen's history; home folds it into `error`. */
     timelineError: timeline.isError,
     cancelling: cancel.isPending,
-    /** Refetch everything the home screen needs. The retry button and the offline bar share it. */
+    /** Refetch everything the home screen needs. */
     retry: () => Promise.all([...Object.values(KEYS), ['photo']].map(queryKey => client.invalidateQueries({ queryKey }))),
-    refreshing: context.isFetching || reference.isFetching || requests.isFetching || timeline.isFetching || notifications.isFetching,
 
     page: context.data!.branch.location_confirmed_at === null ? 'loc' as const : page, tab, selected, editId, initialMaterial, initialSubtype,
     filter, setFilter, past, setPast, createKey, navigate, openRequest, startCreate,
@@ -292,7 +291,6 @@ export function BranchProvider({ children }: PropsWithChildren) {
   const context = useQuery({ queryKey: KEYS.context, queryFn: api.fetchBranchContext, staleTime: 5 * 60_000 });
   if (!context.data) return <Screen>
     {context.isError ? <ErrorState onRetry={() => void context.refetch()} /> : <Loading />}
-    <OfflineBar busy={context.isFetching} onRetry={() => void context.refetch()} />
   </Screen>;
   return <BranchData>{children}</BranchData>;
 }

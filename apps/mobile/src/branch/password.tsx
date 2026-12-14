@@ -112,7 +112,7 @@ export function PasswordScreen() {
       <Field variant="branch" label={t.confPass} value={confirmation} onChangeText={setConfirmation}
         password autoComplete="new-password" autoCapitalize="none" autoCorrect={false}
         editable={!busy} style={{ textAlign: 'left' }} onSubmitEditing={() => void save()}
-        error={showErr && !rules[2] ? t.r3 : undefined} />
+        error={showErr && !rules[2] ? copy.shared.passwordMismatch : undefined} />
       <View style={{ paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.line, gap: 8 }}>
         {rules.map((checked, index) => <View key={index} accessible accessibilityRole="checkbox"
           accessibilityState={{ checked }} accessibilityLabel={labels[index]} style={[styles.row, { gap: 10 }]}>

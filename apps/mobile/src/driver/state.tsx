@@ -118,14 +118,13 @@ function useDriverState(today: string, identity: api.DriverContext) {
     drafts, patchDraft, sending, sendError, clearSendError: () => setSendError(null), send, last,
     suggestion: suggest(rows, today), change, dismissChange: () => { if (change) setDismissed(ids => [...ids, change.id]); },
     ops, openOps: () => { if ((context.data ?? identity).opsPhone) setOps(true); }, closeOps: () => setOps(false),
-    toast, showToast: setToast, dismissToast: () => setToast(null), markAllRead: read.mutate, readError: read.error,
-    refreshing: day.isFetching || next.isFetching || context.isFetching || history.isFetching || notifications.isFetching };
+    toast, showToast: setToast, dismissToast: () => setToast(null), markAllRead: read.mutate, readError: read.error };
 }
 type DriverState = ReturnType<typeof useDriverState>;
 const Context = createContext<DriverState | null>(null);
 export function DriverProvider({ children, renderPending }: PropsWithChildren<{
   // Expose only startup presentation state; the query and provider lifecycle stay here.
-  renderPending: (state: { error: boolean; busy: boolean; retry: () => void }) => ReactNode;
+  renderPending: (state: { error: boolean; retry: () => void }) => ReactNode;
 }>) {
   const { session } = useAuth();
   const [today, setToday] = useState(opsToday);
@@ -137,7 +136,7 @@ export function DriverProvider({ children, renderPending }: PropsWithChildren<{
   }, []);
   // Keep the provider mounted at Riyadh midnight so an in-memory draft survives the date refresh.
   const context = useQuery({ queryKey: ['driver', session!.user.id, 'context', today], queryFn: () => api.fetchDriverContext(today), placeholderData: previous => previous });
-  if (!context.data) return renderPending({ error: context.isError, busy: context.isFetching, retry: () => { void context.refetch(); } });
+  if (!context.data) return renderPending({ error: context.isError, retry: () => { void context.refetch(); } });
   return <DriverData today={today} identity={context.data}>{children}</DriverData>;
 }
 function DriverData({ today, identity, children }: PropsWithChildren<{ today: string; identity: api.DriverContext }>) {

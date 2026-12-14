@@ -1,10 +1,13 @@
 import { usePreferences } from '@/providers/preferences';
 
 /** Today in Riyadh, as `YYYY-MM-DD`, which is what `visit_day` is compared against. */
-export function opsToday() {
+export const opsToday = () => opsDay(new Date());
+
+/** The Riyadh day an instant falls on, as `YYYY-MM-DD`. */
+export function opsDay(at: Date) {
   // `en-CA` formats as YYYY-MM-DD, and the time zone is fixed because the business day is Riyadh's
   // wherever the phone happens to think it is.
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date());
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(at);
 }
 
 export function useDateFormat(notSet = '') {

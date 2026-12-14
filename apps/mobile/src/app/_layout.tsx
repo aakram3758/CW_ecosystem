@@ -2,6 +2,9 @@ import { useEffect } from 'react';
 import { I18nManager } from 'react-native';
 import { Stack } from 'expo-router';
 import { AppProviders } from '@/providers/app';
+import { usePreferences } from '@/providers/preferences';
+import { AppAlertHost } from '@/ui/app-alert';
+import { OfflineScreen } from '@/ui/offline-screen';
 import * as SplashScreen from 'expo-splash-screen';
 import {
   useFonts,
@@ -36,7 +39,16 @@ export default function RootLayout() {
 
   return (
     <AppProviders>
-      <Stack screenOptions={{ headerShown: false }} />
+      <ThemedStack />
+      <OfflineScreen />
+      <AppAlertHost />
     </AppProviders>
   );
+}
+
+// Without a theme the navigator paints its default light gray behind every screen, which shows
+// through whenever a screen is still fading in — a flash, worst in dark mode.
+function ThemedStack() {
+  const { colors } = usePreferences();
+  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />;
 }

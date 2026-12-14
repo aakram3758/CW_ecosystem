@@ -14,3 +14,6 @@ dist
 # Supabase CLI scratch (created by `supabase gen types`)
 supabase/.temp
 apps/mobile/design/
+
+# Firebase config for Android push: an EAS file variable, never committed (public repo)
+apps/mobile/google-services.json

@@ -83,6 +83,14 @@
           "locationFullAccuracyPermission": false,
           "motionUsagePermission": false
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#0B2340",
+          "mode": "production"
+        }
       ]
     ],
     "experiments": {

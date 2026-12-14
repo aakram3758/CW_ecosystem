@@ -57,28 +57,10 @@ select pg_temp.ok(exists (select 1 from cron.job where jobname = 'visit-day-morn
 select pg_temp.ok(not has_function_privilege('authenticated', 'private.notify_visit_day_morning()', 'EXECUTE'),
   'apps cannot trigger the morning notice');
 
--- ---------------------------------------------------------------- 14: login lockout
-select pg_temp.ok(public.login_guard_check('nobody@test') = 0, 'unknown login is not locked');
-select pg_temp.ok((public.login_guard_record('Lock@Test ', false) ->> 'attempts_left')::int = 4, '1st wrong password → 4 left (case + spaces ignored)');
-select public.login_guard_record('lock@test', false);
-select public.login_guard_record('lock@test', false);
-select pg_temp.ok((public.login_guard_record('lock@test', false) ->> 'attempts_left')::int = 1, '4th wrong password → 1 left');
-select pg_temp.ok(public.login_guard_check('lock@test') = 0, 'not locked after 4');
-select pg_temp.ok((public.login_guard_record('lock@test', false) ->> 'locked_seconds')::int = 900, '5th wrong password locks for 15 minutes');
-select pg_temp.ok(public.login_guard_check('LOCK@test') between 899 and 900, 'check reports the time left');
-
-update private.login_attempts set locked_until = now() - interval '1 second', last_failed_at = now() - interval '15 minutes 1 second' where login = 'lock@test';
-select pg_temp.ok(public.login_guard_check('lock@test') = 0, 'lock ends after 15 minutes');
-select pg_temp.ok((public.login_guard_record('lock@test', false) ->> 'attempts_left')::int = 4, 'after the lock, counting starts again');
-
-select public.login_guard_record('ok@test', false);
-select public.login_guard_record('ok@test', false);
-select public.login_guard_record('ok@test', true);
-select pg_temp.ok(not exists (select 1 from private.login_attempts where login = 'ok@test'), 'a successful sign-in clears the counter');
-
-select public.login_guard_record('old@test', false);
-update private.login_attempts set failed_count = 4, last_failed_at = now() - interval '16 minutes' where login = 'old@test';
-select pg_temp.ok((public.login_guard_record('old@test', false) ->> 'attempts_left')::int = 4, 'failures older than 15 minutes do not count');
+-- ---------------------------------------------------------------- 14 + 27: no login lockout
+select public.login_guard_record('lock@test', false) from generate_series(1, 20);
+select pg_temp.ok((public.login_guard_record('lock@test', false) ->> 'locked_seconds')::int = 0, 'wrong passwords never lock (migration 27)');
+select pg_temp.ok(public.login_guard_check('lock@test') = 0, 'nothing to wait for after 21 wrong passwords');
 
 select pg_temp.ok(not has_function_privilege('authenticated', 'public.login_guard_check(text)', 'EXECUTE')
   and not has_function_privilege('anon', 'public.login_guard_record(text, boolean)', 'EXECUTE')
@@ -87,7 +69,6 @@ select pg_temp.ok(not has_function_privilege('authenticated', 'public.login_guar
 
 -- ---------------------------------------------------------------- 15: temporary passwords
 update public.profiles set must_change_password = false where id = '00000000-0000-0000-0000-00000000f0b1';
-select public.login_guard_record('b-test-999999@branches.cloudswater.co', false);
 insert into auth.sessions (id, user_id) values ('00000000-0000-0000-0000-00000000f5e1', '00000000-0000-0000-0000-00000000f0b1');
 select public.set_temp_password('00000000-0000-0000-0000-00000000f0b1', '482913');
 select pg_temp.ok(not exists (select 1 from auth.sessions where user_id = '00000000-0000-0000-0000-00000000f0b1'),
@@ -95,7 +76,6 @@ select pg_temp.ok(not exists (select 1 from auth.sessions where user_id = '00000
 select pg_temp.ok((select encrypted_password = extensions.crypt('482913', encrypted_password) and encrypted_password like '$2a$10$%'
   from auth.users where id = '00000000-0000-0000-0000-00000000f0b1'), '6-digit temp password stored as bcrypt (what Auth checks)');
 select pg_temp.ok((select must_change_password from public.profiles where id = '00000000-0000-0000-0000-00000000f0b1'), 'temp password forces a change at sign-in');
-select pg_temp.ok(not exists (select 1 from private.login_attempts where login = 'b-test-999999@branches.cloudswater.co'), 'reset lifts a lock');
 select pg_temp.err($$select public.set_temp_password('00000000-0000-0000-0000-00000000f0b1', 'abc12345')$$, 'INVALID_TEMP_PASSWORD', 'temp password must be 6 digits');
 select pg_temp.err($$select public.set_temp_password('00000000-0000-0000-0000-00000000dead', '123456')$$, 'NOT_FOUND', 'unknown account');
 select pg_temp.ok(not has_function_privilege('authenticated', 'public.set_temp_password(uuid, text)', 'EXECUTE')

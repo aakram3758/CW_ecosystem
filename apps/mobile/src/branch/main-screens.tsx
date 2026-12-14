@@ -5,9 +5,10 @@ import { interpolate, ltr } from '@/i18n/copy';
 import { useAuth } from '@/providers/auth';
 import { usePreferences } from '@/providers/preferences';
 import { errorMessage } from '@/data/errors';
-import { Button, Card, EmptyState, ErrorState, Icon, Label, PreferencesControls, Screen, Sheet, Skeleton, TextLink, Title } from '@/ui/components';
+import { Button, Card, EmptyState, ErrorState, Icon, Label, OverscrollFill, PreferencesControls, Screen, Sheet, Skeleton, TextLink, Title } from '@/ui/components';
 import { branchArtwork } from '@/ui/tokens';
 import { BranchMap } from './map';
+import { opsDay } from '@/ui/date';
 import { openPrivacy, requestAccountDeletion } from '@/data/legal';
 import { isOpen, useBranch } from './state';
 import { BottomNav, Footer, Muted, PageFrame, Pill, RequestCard, styles, Tile, useBranchFormat } from './shared';
@@ -89,6 +90,7 @@ export function HomeScreen() {
   const unread = data.notifications.some(n => !n.read_at);
   const branchName = useBranchName();
   return <Screen safeColor={colors.navy} contentStyle={{ padding: 0, paddingBottom: 28, gap: 0 }} footer={<BottomNav />}>
+    <OverscrollFill color={colors.navy} />
     <View style={{ backgroundColor: colors.navy, borderBottomLeftRadius: 32, borderBottomRightRadius: 32,
       paddingTop: 8, paddingBottom: 76, overflow: 'hidden' }}>
       <View style={{ position: 'absolute', width: 260, height: 260, borderRadius: 130, borderWidth: 1,
@@ -199,6 +201,7 @@ export function RequestsScreen() {
 }
 export function NotificationsScreen() {
   const data = useBranch();
+  const { copy } = usePreferences();
   const f = useBranchFormat();
   const { t, colors } = f;
   const contact = useContact();
@@ -206,6 +209,9 @@ export function NotificationsScreen() {
   // `sched` / `mis` / `done`… never arrive. Partial and failed visits are both `request_follow_up`.
   const icons: Record<string, string> = { visit_scheduled: 'cal', visit_today: 'truck', request_follow_up: 'headset',
     request_completed: 'seal', request_closed: 'lock', request_cancelled: 'x' };
+  // The manager's number stays on an open request's newest notification, whatever its status, so a
+  // rescheduled visit does not take it away.
+  const newest = new Map(data.notifications.map(n => [n.request_id, n.id] as const).reverse());
   return <PageFrame title={t.notifsT} footer={<BottomNav />}>
     {data.notificationsLoading ? <View accessibilityState={{ busy: true }} style={{ gap: 10 }}>
       <Skeleton height={86} radius={18} /><Skeleton height={86} radius={18} /><Skeleton height={86} radius={18} />
@@ -215,7 +221,13 @@ export function NotificationsScreen() {
     {data.notifications.map(n => {
       const material = data.materials.find(m => m.id === n.material_id);
       const request = data.requests.find(r => r.id === n.request_id);
-      const action = request?.status === 'needs_decision' && contact.phoneFor(material);
+      const open = request?.status === 'waiting' || request?.status === 'scheduled' || request?.status === 'needs_decision';
+      const action = open && newest.get(n.request_id) === n.id && contact.phoneFor(material);
+      // Written at 8:00 on the visit day and never rewritten: from the next day on, or once the visit
+      // moved, «اليوم» would name the wrong day.
+      const sentDay = opsDay(new Date(n.created_at));
+      const visitWas = n.kind === 'visit_today' && (sentDay !== data.today || (!!request && request.visit_day !== sentDay))
+        ? interpolate(copy.shared.visitWas, { d: ltr(`${sentDay.slice(8)}/${sentDay.slice(5, 7)}`) }) : null;
       const warning = n.kind === 'request_follow_up';
       const done = n.kind === 'request_completed';
       return <Card key={n.id} style={{ borderRadius: 18, padding: 14, gap: 10, backgroundColor: n.read_at ? colors.surface : colors.primarySoft }}>
@@ -224,7 +236,7 @@ export function NotificationsScreen() {
             background={warning ? colors.warningSoft : done ? colors.successSoft : colors.primarySoft} />
           <View style={[styles.grow, { gap: 3 }]}>
             <View style={[styles.row, { alignItems: 'flex-start', gap: 8 }]}>
-              <Label style={[styles.heavy, styles.grow, { lineHeight: 21.75 }]}>{f.language === 'ar' ? n.title_ar : n.title_en}</Label>
+              <Label style={[styles.heavy, styles.grow, { lineHeight: 21.75 }]}>{visitWas ?? (f.language === 'ar' ? n.title_ar : n.title_en)}</Label>
               {!n.read_at ? <View accessible accessibilityLabel={t.newL} style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: colors.primary, marginTop: 7 }} /> : null}
             </View>
             <Muted style={{ lineHeight: 21.7 }}>{f.language === 'ar' ? n.body_ar : n.body_en}</Muted>

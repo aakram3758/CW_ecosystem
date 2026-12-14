@@ -14,8 +14,7 @@ const sessionResponse = z.object({
 });
 
 export class SignInError extends Error {
-  constructor(public code: 'INVALID_CREDENTIALS' | 'LOCKED' | 'ACCOUNT_INACTIVE', public attemptsLeft?: number,
-    public retryAfter?: number) {
+  constructor(public code: 'INVALID_CREDENTIALS' | 'LOCKED' | 'ACCOUNT_INACTIVE', public retryAfter?: number) {
     super(code);
   }
 }
@@ -113,13 +112,12 @@ export async function signIn(email: string, password: string) {
   });
   const body: unknown = await response.json();
   if (response.status === 401) {
-    // `attempts_left` is absent when the function refuses before counting (an empty or over-long password).
-    const error = z.object({ error: z.literal('INVALID_CREDENTIALS'), attempts_left: z.number().int().min(0).max(5).optional() }).parse(body);
-    throw new SignInError(error.error, error.attempts_left);
+    const error = z.object({ error: z.literal('INVALID_CREDENTIALS') }).parse(body);
+    throw new SignInError(error.error);
   }
   if (response.status === 429) {
     const error = z.object({ error: z.literal('LOCKED'), retry_after: z.number().nonnegative() }).parse(body);
-    throw new SignInError(error.error, undefined, error.retry_after);
+    throw new SignInError(error.error, error.retry_after);
   }
   if (response.status === 403) {
     const error = z.object({ error: z.literal('ACCOUNT_INACTIVE') }).parse(body);
