@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
@@ -11,6 +11,7 @@ import { useAuth } from '@/providers/auth';
 import { usePreferences } from '@/providers/preferences';
 import { useOnline } from '@/providers/query';
 import { ContactSheet } from '@/branch/shared';
+import { showAppAlert } from '@/ui/app-alert';
 import { AuthGate } from '@/ui/auth-gate';
 import { AuthCard, AuthField, AuthHero, AuthSelect } from '@/ui/auth-shell';
 import { Button, EmptyState, ErrorBanner, ErrorLine, ErrorState, Icon, Label, Loading,
@@ -144,8 +145,8 @@ function SignInForm() {
           forgot title and body over the ops number. No number yet (or the driver side, which has
           no chains call): the old one-line answer. */}
       <TextLink label={branch ? copy.branch.forgot : copy.driver.forgot} disabled={busy}
-        onPress={() => branch && opsPhone ? setForgot(true) : Alert.alert(branch ? copy.branch.forgotT : copy.driver.forgot,
-          copy.shared.forgotNoPhone, [{ text: copy.branch.close }])} />
+        onPress={() => branch && opsPhone ? setForgot(true) : showAppAlert({ title: branch ? copy.branch.forgotT : copy.driver.forgot,
+          body: copy.shared.forgotNoPhone })} />
     </AuthCard>
     {forgot && opsPhone ? <ContactSheet onClose={() => setForgot(false)}
       target={{ title: copy.branch.forgotT, body: copy.branch.forgotB, phone: opsPhone, icon: 'headset' }} /> : null}

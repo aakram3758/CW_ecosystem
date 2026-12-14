@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { Alert, BackHandler, View } from 'react-native';
+import { BackHandler, View } from 'react-native';
 import { Stack, useFocusEffect } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -11,7 +11,8 @@ import { useAuth } from '@/providers/auth';
 import { usePreferences } from '@/providers/preferences';
 import { useOnline } from '@/providers/query';
 import { AuthGate } from '@/ui/auth-gate';
-import { Button, Card, Field, Icon, Label, Message, OfflineBar, PreferencesIcons, Screen, Title } from '@/ui/components';
+import { Button, Card, Field, Icon, Label, Message, PreferencesIcons, Screen, Title } from '@/ui/components';
+import { showAppAlert } from '@/ui/app-alert';
 
 function PasswordForm() {
   const { copy, side, colors } = usePreferences();
@@ -24,7 +25,7 @@ function PasswordForm() {
     : [copy.driver.rule8, copy.driver.ruleNum, copy.driver.ruleMatch];
   const schema = z.object({ password: z.string().min(8, labels[0]).regex(/[a-z]/i, labels[1]).regex(/\d/, labels[1]),
     confirmation: z.string() }).refine(value => value.password === value.confirmation,
-    { path: ['confirmation'], message: labels[2] });
+    { path: ['confirmation'], message: copy.shared.passwordMismatch });
   const form = useForm({ resolver: zodResolver(schema), defaultValues: { password: '', confirmation: '' } });
   const rules = passwordRules(form.watch('password'), form.watch('confirmation'));
   const busy = form.formState.isSubmitting;
@@ -52,7 +53,7 @@ function PasswordForm() {
       await auth.refreshProfile();
       updatedPassword.current = null;
       form.reset();
-      Alert.alert(copy.branch.passSaved, undefined, [{ text: copy.branch.close }]);
+      showAppAlert({ title: copy.branch.passSaved, body: copy.shared.passwordSavedB, tone: 'success' });
     } catch (error) { setError(error); }
   });
 
@@ -66,7 +67,6 @@ function PasswordForm() {
     </View>
     <View style={{ gap: 8 }}><Title>{branch ? copy.branch.pwdT : copy.driver.cpTitle}</Title>
       <Label>{branch ? copy.branch.pwdSub : copy.driver.cpSubFirst}</Label></View>
-    <OfflineBar />
     <Card>
       {branch ? <Label>{copy.branch.pwdHdr}</Label> : null}
       <Controller control={form.control} name="password" render={({ field, fieldState }) =>

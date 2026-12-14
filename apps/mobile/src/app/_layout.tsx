@@ -3,6 +3,8 @@ import { I18nManager } from 'react-native';
 import { Stack } from 'expo-router';
 import { AppProviders } from '@/providers/app';
 import { usePreferences } from '@/providers/preferences';
+import { AppAlertHost } from '@/ui/app-alert';
+import { OfflineScreen } from '@/ui/offline-screen';
 import * as SplashScreen from 'expo-splash-screen';
 import {
   useFonts,
@@ -38,6 +40,8 @@ export default function RootLayout() {
   return (
     <AppProviders>
       <ThemedStack />
+      <OfflineScreen />
+      <AppAlertHost />
     </AppProviders>
   );
 }
