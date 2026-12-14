@@ -19,10 +19,10 @@ export function openPrivacy() {
   void Linking.openURL(PRIVACY_URL).catch(() => {});
 }
 
-/** Opens the mail app with a new store's details filled in; false when the phone has no mail app. Empty lines are left out. */
+/** Opens the mail app with a new store's details filled in; false when the phone has no mail app. */
 export async function requestAccount(lines: [label: string, value: string][], copy: Copy): Promise<boolean> {
   const t = copy.shared;
-  const body = [t.suBody, '', ...lines.filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`)].join('\r\n');
+  const body = [t.suBody, '', ...lines.map(([label, value]) => `${label}: ${value}`)].join('\r\n');
   try {
     await Linking.openURL(`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(t.suSubject)}&body=${encodeURIComponent(body)}`);
     return true;

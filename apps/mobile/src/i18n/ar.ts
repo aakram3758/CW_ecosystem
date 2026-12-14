@@ -72,10 +72,10 @@ export const ar = {
     deleteNoMail: 'لا يوجد تطبيق بريد على الجهاز. أرسل طلب الحذف إلى:',
     // A new store asking for an account (`ui/sign-up-form`): it goes to the company by email.
     suAsk: 'ليس لديك حساب؟', suTitle: 'إنشاء حساب', suSub: 'أرسل بيانات منشأتك، ونتواصل معك بعد المراجعة.',
-    suCompany: 'اسم المنشأة أو السلسلة', suBranchNo: 'رقم الفرع (اختياري)', suCity: 'المدينة', suDistrict: 'الحي',
-    suContact: 'اسم المسؤول', suMobile: 'رقم الجوال', suNotes: 'ملاحظات (اختياري)', suRequired: 'هذا الحقل مطلوب.',
+    suCompany: 'اسم المنشأة أو السلسلة', suCity: 'المدينة', suDistrict: 'الحي',
+    suContact: 'اسم المسؤول', suMobile: 'رقم الجوال', suRequired: 'هذا الحقل مطلوب.',
     suHow: 'سنفتح لك رسالة بريد جاهزة ببياناتك. أرسلها، وبعد المراجعة والموافقة نتواصل معك ونرسل لك بيانات الدخول.',
-    suSend: 'متابعة إلى البريد', suHave: 'لديك حساب؟ سجّل الدخول',
+    suSend: 'إرسال', suHave: 'لديك حساب؟ سجّل الدخول',
     suNextT: 'أرسل رسالة البريد لإكمال الطلب', suNextB: 'اضغط «إرسال» في تطبيق البريد. بعد المراجعة والموافقة سنتواصل معك ونرسل لك بيانات الدخول.',
     suSubject: 'طلب إنشاء حساب — Clouds Water', suBody: 'أرغب في إنشاء حساب في تطبيق Clouds Water.',
     suNoMail: 'لا يوجد تطبيق بريد على الجهاز. أرسل بياناتك إلى:',

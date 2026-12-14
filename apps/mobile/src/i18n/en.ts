@@ -55,10 +55,10 @@ export const en = {
     deleteNoMail: 'There is no mail app on this device. Send the deletion request to:',
     // A new store asking for an account (`ui/sign-up-form`): it goes to the company by email.
     suAsk: 'Don’t have an account?', suTitle: 'Create account', suSub: 'Send us your business details. We will contact you after the review.',
-    suCompany: 'Business or chain name', suBranchNo: 'Branch number (optional)', suCity: 'City', suDistrict: 'District',
-    suContact: 'Contact person', suMobile: 'Mobile number', suNotes: 'Notes (optional)', suRequired: 'This field is required.',
+    suCompany: 'Business or chain name', suCity: 'City', suDistrict: 'District',
+    suContact: 'Contact person', suMobile: 'Mobile number', suRequired: 'This field is required.',
     suHow: 'We will open a ready email with your details. Send it, and after review and approval we will contact you with your sign-in details.',
-    suSend: 'Continue to email', suHave: 'Have an account? Sign in',
+    suSend: 'Send', suHave: 'Have an account? Sign in',
     suNextT: 'Send the email to finish', suNextB: 'Tap “Send” in your mail app. After review and approval we will contact you with your sign-in details.',
     suSubject: 'New account request — Clouds Water', suBody: 'I would like to create a Clouds Water account.',
     suNoMail: 'There is no mail app on this device. Send your details to:',

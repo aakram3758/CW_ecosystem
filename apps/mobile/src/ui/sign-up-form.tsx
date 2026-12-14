@@ -21,11 +21,10 @@ export function SignUpForm({ onClose }: { onClose: () => void }): ReactNode {
   const text = z.string().trim().min(1, t.suRequired).max(120);
   const form = useForm({
     resolver: zodResolver(z.object({
-      company: text, branchNumber: z.string().trim().max(20), city: text, district: text, contact: text,
+      company: text, city: text, district: text, contact: text,
       mobile: z.string().refine(value => !!normalizePhone(value), copy.branch.errPhone),
-      notes: z.string().trim().max(500),
     })),
-    defaultValues: { company: '', branchNumber: '', city: '', district: '', contact: '', mobile: '', notes: '' },
+    defaultValues: { company: '', city: '', district: '', contact: '', mobile: '' },
   });
 
   useEffect(() => {
@@ -35,24 +34,22 @@ export function SignUpForm({ onClose }: { onClose: () => void }): ReactNode {
 
   const submit = form.handleSubmit(async values => {
     const opened = await requestAccount([
-      [t.suCompany, values.company], [t.suBranchNo, values.branchNumber], [t.suCity, values.city],
-      [t.suDistrict, values.district], [t.suContact, values.contact],
-      [t.suMobile, normalizePhone(values.mobile)!], [t.suNotes, values.notes],
+      [t.suCompany, values.company], [t.suCity, values.city], [t.suDistrict, values.district],
+      [t.suContact, values.contact], [t.suMobile, normalizePhone(values.mobile)!],
     ], copy);
     // What was typed stays, so a person who came back without sending can open the email again.
     if (opened) showAppAlert({ title: t.suNextT, body: t.suNextB });
   });
 
-  const field = (name: 'company' | 'branchNumber' | 'city' | 'district' | 'contact' | 'notes', label: string) =>
+  const field = (name: 'company' | 'city' | 'district' | 'contact', label: string) =>
     <Controller control={form.control} name={name} render={({ field, fieldState }) =>
       <AuthField label={label} value={field.value} onChangeText={field.onChange} onBlur={field.onBlur}
-        error={fieldState.error?.message} maxLength={name === 'notes' ? 500 : name === 'branchNumber' ? 20 : 120} />} />;
+        error={fieldState.error?.message} maxLength={120} />} />;
 
   return <Screen edges={['bottom']} contentStyle={{ padding: 0, gap: 0, paddingBottom: 40 }}>
     <AuthHero title={t.suTitle} sub={t.suSub} />
     <AuthCard>
       {field('company', t.suCompany)}
-      {field('branchNumber', t.suBranchNo)}
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
         <View style={{ flex: 1, minWidth: 0 }}>{field('city', t.suCity)}</View>
         <View style={{ flex: 1, minWidth: 0 }}>{field('district', t.suDistrict)}</View>
@@ -63,7 +60,6 @@ export function SignUpForm({ onClose }: { onClose: () => void }): ReactNode {
           onChangeText={value => field.onChange(formatPhone(value))} onBlur={field.onBlur}
           error={fieldState.error?.message} placeholder={t.phonePlaceholder} keyboardType="phone-pad"
           autoComplete="tel-national" />} />
-      {field('notes', t.suNotes)}
       <Label style={{ fontSize: 13, color: colors.muted }}>{t.suHow}</Label>
       <Button variant="branch" label={t.suSend} disabled={form.formState.isSubmitting} onPress={() => void submit()} />
       <TextLink label={t.suHave} onPress={onClose} />

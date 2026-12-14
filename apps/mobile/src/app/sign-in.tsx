@@ -148,11 +148,12 @@ function SignInForm({ onSignUp }: { onSignUp: () => void }) {
       <TextLink label={branch ? copy.branch.forgot : copy.driver.forgot} disabled={busy}
         onPress={() => branch && opsPhone ? setForgot(true) : showAppAlert({ title: branch ? copy.branch.forgotT : copy.driver.forgot,
           body: copy.shared.forgotNoPhone })} />
-      {/* Branches only: drivers are the company's own people, and Operations adds them. */}
-      {branch ? <View style={{ borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 12, gap: 8 }}>
-        <Label style={{ textAlign: 'center', color: colors.muted }}>{copy.shared.suAsk}</Label>
-        <Button variant="branch" tone="outline" label={copy.shared.suTitle} disabled={busy} onPress={onSignUp} />
-      </View> : null}
+      {/* The same line on both sides, so switching between them does not move it. */}
+      <View style={{ borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8, flexDirection: 'row',
+        flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center' }}>
+        <Label style={{ fontSize: 14, color: colors.muted }}>{copy.shared.suAsk}</Label>
+        <TextLink label={copy.shared.suTitle} disabled={busy} onPress={onSignUp} />
+      </View>
     </AuthCard>
     {forgot && opsPhone ? <ContactSheet onClose={() => setForgot(false)}
       target={{ title: copy.branch.forgotT, body: copy.branch.forgotB, phone: opsPhone, icon: 'headset' }} /> : null}
