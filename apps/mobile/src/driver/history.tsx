@@ -5,7 +5,7 @@ import { interpolate } from '@/i18n/copy';
 import type { HistoryVisit } from '@/data/driver-api';
 import { useDriver } from './state';
 import { shiftDay, type Outcome } from './model';
-import { EmptyState, ErrorState, BottomNav, IconButton, Legend, LoadingCards, MaterialPill, Muted, OpsButton, PageFrame, Pill, ProgressRing, StoredPhoto, Tile, styles, useDriverFormat } from './shared';
+import { EmptyState, ErrorState, IconButton, Legend, LoadingCards, MaterialPill, Muted, OpsButton, PageFrame, Pill, ProgressRing, StoredPhoto, Tile, styles, useDriverFormat } from './shared';
 
 export function HistoryScreen() {
   const data = useDriver(); const f = useDriverFormat(); const { t } = f;
@@ -17,11 +17,11 @@ export function HistoryScreen() {
   const filtered = rows.filter(row => filter === 'all' || row.attempt.outcome === filter);
   const days = [...new Set(filtered.map(row => row.attempt.visit_day))].sort().reverse();
   if (data.history.isPending || data.historyExists.isPending || data.history.isError || data.historyExists.isError || !data.historyExists.data) {
-    return <PageFrame title={t.histTitle} footer={<BottomNav />} contentStyle={{ paddingBottom: 16 }}>
+    return <PageFrame title={t.histTitle} motion="none" contentStyle={{ paddingBottom: 16 }}>
       {data.history.isPending || data.historyExists.isPending ? <LoadingCards /> : data.history.isError || data.historyExists.isError ? <ErrorState onRetry={() => { void data.history.refetch(); void data.historyExists.refetch(); }} /> : <EmptyState icon="clock-counter-clockwise" title={t.histEmpty} body={t.histEmptySub} />}
     </PageFrame>;
   }
-  return <PageFrame title={t.histTitle} footer={<BottomNav />} contentStyle={{ paddingTop: 14, paddingBottom: 32 }}>
+  return <PageFrame title={t.histTitle} motion="none" contentStyle={{ paddingTop: 14, paddingBottom: 32 }}>
     <Pressable accessibilityRole="button" onPress={() => setRangeOpen(true)} style={state => [styles.row, { minHeight: 60, borderRadius: 16, borderWidth: 1.5, borderColor: f.colors.line, backgroundColor: f.colors.surface, paddingHorizontal: 14 }, press(state)]}>
       <Tile icon="calendar-blank" size={40} radius={12} iconSize={22} /><View style={styles.grow}><Muted style={[styles.bold, { fontSize: 13 }]}>{t.period}</Muted><Title style={{ fontSize: 17 }}>{f.date(data.range.from)} – {f.date(data.range.to)}</Title></View><Title style={{ fontSize: 14, color: f.colors.link }}>{t.change}</Title>
     </Pressable>

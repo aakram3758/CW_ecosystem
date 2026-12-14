@@ -75,6 +75,14 @@ export function Button({ label, onPress, disabled = false, secondary = false, se
   </Pressable>;
 }
 
+// Put first in a scroll view whose content starts with a coloured hero. When iOS bounces past
+// the top, the space it opens above the hero shows this instead of the page background, which
+// read as an empty band between the status bar and the hero.
+export function OverscrollFill({ color }: { color: string }) {
+  return <View accessible={false} pointerEvents="none"
+    style={{ position: 'absolute', top: -1000, left: 0, right: 0, height: 1000, backgroundColor: color }} />;
+}
+
 export function Screen({ children, header, footer, contentStyle, safeColor, edges }: PropsWithChildren<{
   header?: ReactNode; footer?: ReactNode; contentStyle?: StyleProp<ViewStyle>; safeColor?: string;
   // Which edges to inset. Sign-in passes ['bottom'] because its hero has to paint behind the

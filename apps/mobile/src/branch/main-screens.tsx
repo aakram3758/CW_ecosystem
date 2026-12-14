@@ -5,7 +5,7 @@ import { interpolate, ltr } from '@/i18n/copy';
 import { useAuth } from '@/providers/auth';
 import { usePreferences } from '@/providers/preferences';
 import { errorMessage } from '@/data/errors';
-import { Button, Card, EmptyState, ErrorState, Icon, Label, PreferencesControls, Screen, Sheet, Skeleton, TextLink, Title } from '@/ui/components';
+import { Button, Card, EmptyState, ErrorState, Icon, Label, OverscrollFill, PreferencesControls, Screen, Sheet, Skeleton, TextLink, Title } from '@/ui/components';
 import { branchArtwork } from '@/ui/tokens';
 import { BranchMap } from './map';
 import { openPrivacy, requestAccountDeletion } from '@/data/legal';
@@ -89,6 +89,7 @@ export function HomeScreen() {
   const unread = data.notifications.some(n => !n.read_at);
   const branchName = useBranchName();
   return <Screen safeColor={colors.navy} contentStyle={{ padding: 0, paddingBottom: 28, gap: 0 }} footer={<BottomNav />}>
+    <OverscrollFill color={colors.navy} />
     <View style={{ backgroundColor: colors.navy, borderBottomLeftRadius: 32, borderBottomRightRadius: 32,
       paddingTop: 8, paddingBottom: 76, overflow: 'hidden' }}>
       <View style={{ position: 'absolute', width: 260, height: 260, borderRadius: 130, borderWidth: 1,

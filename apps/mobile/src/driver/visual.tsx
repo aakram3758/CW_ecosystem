@@ -55,14 +55,15 @@ export function Spinner({ color, size }: { color: string; size: number }) {
   return <Animated.View style={{ transform: [{ rotate: value.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }}><Icon name="circle-notch" weight="bold" color={color} size={size} /></Animated.View>;
 }
 export function Screen({ children, header, footer, contentStyle, safeColor, topInset = true, motion = 'fade' }: PropsWithChildren<{
-  header?: ReactNode; footer?: ReactNode; contentStyle?: StyleProp<ViewStyle>; safeColor?: string; topInset?: boolean; motion?: 'fade' | 'up';
+  header?: ReactNode; footer?: ReactNode; contentStyle?: StyleProp<ViewStyle>; safeColor?: string; topInset?: boolean; motion?: 'fade' | 'up' | 'none';
 }>) {
   const { colors } = usePreferences(); const insets = useSafeAreaInsets();
-  return <Motion kind={motion} style={{ flex: 1, backgroundColor: safeColor ?? colors.bg, paddingTop: topInset ? insets.top : 0 }}>
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      {header}<ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={[{ flexGrow: 1, padding: 16, paddingBottom: 24, gap: 14 }, contentStyle]}>{children}</ScrollView>{footer}
-    </KeyboardAvoidingView>
-  </Motion>;
+  const frame = { flex: 1, backgroundColor: safeColor ?? colors.bg, paddingTop: topInset ? insets.top : 0 };
+  const body = <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    {header}<ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={[{ flexGrow: 1, padding: 16, paddingBottom: 24, gap: 14 }, contentStyle]}>{children}</ScrollView>{footer}
+  </KeyboardAvoidingView>;
+  // A tab mounts fresh on every switch; fading it in from 0 would show whatever sits behind it for a moment.
+  return motion === 'none' ? <View style={frame}>{body}</View> : <Motion kind={motion} style={frame}>{body}</Motion>;
 }
 // Same native Modal/backdrop/back-button behaviour as the shared Sheet; its frame has no styling props.
 export function Sheet({ children, onClose }: PropsWithChildren<{ onClose: () => void }>) {

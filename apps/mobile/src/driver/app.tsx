@@ -8,20 +8,21 @@ import { useOnline } from '@/providers/query';
 import { usePreferences } from '@/providers/preferences';
 import { Button, ErrorLine, Label, Sheet, Title, Motion, Card, Screen, useShadows } from './visual';
 import { Icon } from './icons';
-import { DriverProvider, useDriver } from './state';
+import { DriverProvider, useDriver, type Page } from './state';
 import { HomeScreen, PlanScreen } from './home';
 import { StopScreen } from './stop';
 import { OutcomeScreen } from './outcome';
 import { HistoryScreen } from './history';
 import { AccountScreen, NextPlanScreen, NotificationsScreen, SuccessScreen } from './screens';
 import { PasswordScreen } from './password';
-import { ErrorState, LoadingCards, Muted, Tile, openDeviceUrl, styles, useDriverFormat } from './shared';
+import { BottomNav, ErrorState, LoadingCards, Muted, Tile, openDeviceUrl, styles, useDriverFormat } from './shared';
 
 const offlineRed = '#EF6B5E', offlineGold = '#E8CE84', offlineInk = '#0B1B2E', offlineWhite = '#FFFFFF';
 const startupNavy = '#0B2340', startupLine = 'rgba(255,255,255,.08)', startupGoldLine = 'rgba(232,206,132,.22)';
 
+const navPages: Page[] = ['home', 'plan', 'upcoming', 'history', 'account'];
 function DriverNavigation() {
-  const data = useDriver(); const f = useDriverFormat();
+  const data = useDriver(); const f = useDriverFormat(); const { colors } = usePreferences();
   const [opsError, setOpsError] = useState(false);
   useEffect(() => { setOpsError(false); }, [data.ops]);
   useEffect(() => {
@@ -33,11 +34,13 @@ function DriverNavigation() {
     });
     return () => subscription.remove();
   }, [data]);
-  return <View style={{ flex: 1 }}>
-    {data.page === 'home' ? <HomeScreen /> : data.page === 'plan' ? <PlanScreen /> : data.page === 'stop' ? <StopScreen />
+  // The nav sits outside the pages so it stays put while the page above it changes.
+  return <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    <View style={{ flex: 1 }}>{data.page === 'home' ? <HomeScreen /> : data.page === 'plan' ? <PlanScreen /> : data.page === 'stop' ? <StopScreen />
       : data.page === 'outcome' ? <OutcomeScreen /> : data.page === 'success' ? <SuccessScreen />
         : data.page === 'upcoming' ? <NextPlanScreen /> : data.page === 'history' ? <HistoryScreen />
-          : data.page === 'notifications' ? <NotificationsScreen /> : data.page === 'pwd' ? <PasswordScreen /> : <AccountScreen />}
+          : data.page === 'notifications' ? <NotificationsScreen /> : data.page === 'pwd' ? <PasswordScreen /> : <AccountScreen />}</View>
+    {navPages.includes(data.page) ? <BottomNav /> : null}
     {data.ops && data.context.opsPhone ? <Sheet onClose={data.closeOps}>
       <View style={[styles.row, { gap: 14 }]}><Tile icon="headset" size={56} radius={18} iconSize={30} /><View style={styles.grow}><Title style={{ fontSize: 20 }}>{f.t.opsTitle}</Title><Muted>{f.t.opsBody}</Muted></View></View>
       <View style={[styles.row, { padding: 14, borderRadius: 14, backgroundColor: f.colors.surface2, justifyContent: 'space-between' }]}>
@@ -56,7 +59,7 @@ function OfflineToast() {
   const data = useDriver();
   // The outcome owns its offline alert; takeovers/password omit the toast (canvas toast.on).
   if (['outcome', 'success', 'pwd'].includes(data.page)) return null;
-  return <OfflineNotice busy={data.refreshing} retry={() => void data.retry()} nav={['home', 'plan', 'upcoming', 'history', 'account'].includes(data.page)} />;
+  return <OfflineNotice busy={data.refreshing} retry={() => void data.retry()} nav={navPages.includes(data.page)} />;
 }
 function OfflineNotice({ busy, retry, nav = false }: { busy: boolean; retry: () => void; nav?: boolean }) {
   const online = useOnline(); const { colors, theme } = usePreferences(); const f = useDriverFormat(); const { shadowLg } = useShadows();

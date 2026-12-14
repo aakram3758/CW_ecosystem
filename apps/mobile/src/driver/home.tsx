@@ -1,4 +1,5 @@
 ﻿import { useState } from 'react';
+import { OverscrollFill } from '@/ui/components';
 import { Image, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Skeleton } from './visual';
@@ -7,7 +8,7 @@ import { Icon } from './icons';
 import { interpolate } from '@/i18n/copy';
 import { useDriver } from './state';
 import { groupStops, stopState } from './model';
-import { BottomNav, ChangeBanner, EmptyState, ErrorState, IconButton, Legend, LoadingCards, MaterialPill, Muted, OpsButton, PageFrame, Pill, ProgressRing, StopCard, Tile, Weight, styles, useDriverFormat } from './shared';
+import { ChangeBanner, EmptyState, ErrorState, IconButton, Legend, LoadingCards, MaterialPill, Muted, OpsButton, PageFrame, Pill, ProgressRing, StopCard, Tile, Weight, styles, useDriverFormat } from './shared';
 
 const navy = '#0B2340', white = '#FFFFFF', gold = '#E8CE84', headerFill = 'rgba(255,255,255,.1)', heroLine = 'rgba(255,255,255,.08)', heroGoldLine = 'rgba(232,206,132,.22)', dateWhite = 'rgba(255,255,255,.75)', unreadRed = '#EF6B5E';
 export function HomeScreen() {
@@ -23,7 +24,8 @@ export function HomeScreen() {
   const head = error ? t.planTitle : off ? t.offHead : noPlan ? t.noPlanHead : interpolate(t.head, { n: data.rows.length });
   const nextRow = data.next.data ? <Pressable accessibilityRole="button" onPress={() => data.setPage('upcoming')} style={[styles.row, { borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.surface2, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14, minHeight: 64 }]}>
     <Icon name="calendar-check" size={28} color={colors.success} /><View style={styles.grow}><Muted style={[styles.bold, { fontSize: 13 }]}>{t.nextPlan}</Muted><Title style={{ fontSize: 16 }}>{interpolate(t.nextPlanValue, { date: f.date(data.next.data.day, true), n: data.next.data.rows.length })}</Title></View><Icon name="fwd" size={16} color={colors.muted} /></Pressable> : null;
-  return <Screen topInset={false} safeColor={colors.bg} contentStyle={{ padding: 0, gap: 0, paddingBottom: 30 }} footer={<BottomNav />}>
+  return <Screen topInset={false} motion="none" safeColor={colors.bg} contentStyle={{ padding: 0, gap: 0, paddingBottom: 30 }}>
+    <OverscrollFill color={navy} />
     <View style={{ backgroundColor: navy, paddingTop: insets.top, paddingBottom: 84, borderBottomStartRadius: 32, borderBottomEndRadius: 32, overflow: 'hidden' }}>
       <View accessible={false} style={{ position: 'absolute', width: 260, height: 260, borderRadius: 130, borderWidth: 1, borderColor: heroLine, left: -90, top: -60 }} />
       <View accessible={false} style={{ position: 'absolute', width: 180, height: 180, borderRadius: 90, borderWidth: 1, borderColor: heroGoldLine, right: -60, bottom: -40 }} />
@@ -70,7 +72,7 @@ export function PlanScreen() {
   const data = useDriver(); const f = useDriverFormat(); const { planFilter: filter, setPlanFilter: setFilter } = data;
   const kinds = [...data.rows].sort((a, b) => (a.last_attempt_day === data.today ? a.last_attempt_at ?? '' : 'z').localeCompare(b.last_attempt_day === data.today ? b.last_attempt_at ?? '' : 'z')).map(r => stopState(r, data.today));
   const remaining = kinds.filter(k => k === 'todo').length;
-  return <PageFrame title={f.t.planTitle} onBack={data.back} subtitle={`${f.date(data.today)} · ${interpolate(f.t.doneOf, { x: data.rows.length - remaining, n: data.rows.length })}`} trailing={<ProgressRing kinds={kinds} size={54} />} footer={<BottomNav />} contentStyle={data.day.isPending || data.day.isError || !data.rows.length ? { padding: 16, gap: 12 } : { paddingTop: 14, paddingBottom: 32, gap: 16 }}>
+  return <PageFrame title={f.t.planTitle} onBack={data.back} subtitle={`${f.date(data.today)} · ${interpolate(f.t.doneOf, { x: data.rows.length - remaining, n: data.rows.length })}`} trailing={<ProgressRing kinds={kinds} size={54} />} contentStyle={data.day.isPending || data.day.isError || !data.rows.length ? { padding: 16, gap: 12 } : { paddingTop: 14, paddingBottom: 32, gap: 16 }}>
     {data.day.isPending ? <LoadingCards /> : data.day.isError ? <ErrorState onRetry={() => void data.day.refetch()} /> : !data.rows.length ? <EmptyState title={f.t.noPlanHead} body={f.t.noPlanBody} /> : <>
       <Segmented label={f.t.filter} value={filter} onChange={setFilter} options={[{ value: 'remaining', label: interpolate(f.t.remainingN, { n: remaining }) }, { value: 'all', label: interpolate(f.t.allN, { n: data.rows.length }) }]} />
       <ChangeBanner plan /><View style={[styles.row, { gap: 8 }]}><Icon name="info" size={20} color={f.colors.muted} /><Muted style={[styles.bold, { fontSize: 14 }]}>{f.t.anyOrder}</Muted></View>
