@@ -364,6 +364,9 @@ Auth is **real from day one**. A fake sign-in proves nothing — the temporary p
       Driver → mobile number + password.
 - [x] Sign-in through the `sign-in` Edge Function: `401 INVALID_CREDENTIALS`, one message with no
       attempts count. The 5-attempt lock was turned off on 14 Dec 2026 (migration 27)
+- [x] «إنشاء حساب» under the branch sign-in (14 Dec 2026, `ui/sign-up-form.tsx`): a store's details go to the company
+      in a ready email. Nothing is saved or shown in the dashboard; Operations replies and creates the account by hand.
+      Drivers don't get it: Operations adds them.
 - [x] Forced password change: `auth.updateUser({ password })` → `rpc('complete_password_change')`,
       `PASSWORD_NOT_CHANGED` handled. Rule: 8+ characters with at least one Latin letter and one digit
 - [x] Role routing from `profiles.role`; if the account belongs to the other side, sign out and say so
