@@ -10,11 +10,11 @@ so the two apps can never disagree.
 
 | Folder | What |
 | --- | --- |
-| `migrations/` | The schema, applied in order (01 → 26). File versions match the live migration history 1:1. 01–26 are applied to the live project (26, `20261214164829_push_notifications.sql`, on 14 Dec 2026). |
+| `migrations/` | The schema, applied in order (01 → 27). File versions match the live migration history 1:1. 01–27 are applied to the live project (26, `20261214164829_push_notifications.sql`, and 27, `20261214183118_no_login_lockout.sql`, on 14 Dec 2026). |
 | `functions/` | Edge Functions `create-account` and `reset-password` (JWT required, staff only), and `sign-in` and `chains` (no JWT — the branch + driver apps call them before there is a session). `chains` returns the active chains and `app_settings.ops_phone` for «نسيت كلمة المرور؟». `push` (no JWT, a shared secret instead) is called by the database only: it sends new notifications to phones — see *Push notifications* below. |
 | `seed/demo.sql` | Demo branches, drivers and 40 requests in every state, dated relative to the day it runs. Already loaded. |
 | `tests/lifecycle.sql` | 98 end-to-end checks as GM / supervisor / branch / driver, including the rules of migrations 21, 23 and 24. Runs in one transaction and rolls back. Expects the demo seed data. Run with `psql -f` (it uses psql meta-commands). |
-| `tests/phase2.sql` | Checks for 13–16 (morning notice, sign-in lock, temporary passwords) and 24 (a reset ends every session). Ends with a deliberate error that rolls back; the message says `ALL CHECKS PASSED`. |
+| `tests/phase2.sql` | Checks for 13–16 (morning notice, no sign-in lock since 27, temporary passwords) and 24 (a reset ends every session). Ends with a deliberate error that rolls back; the message says `ALL CHECKS PASSED`. |
 
 ## Rules enforced by the database
 
@@ -60,18 +60,18 @@ Every new or reset account gets a 6-digit temporary password and `must_change_pa
 **Password rule.** A password the user chooses must be 8+ characters with at least one Latin letter and one digit —
 set in Supabase → Authentication → Email (*Minimum length 8*, *Letters and digits*), so Auth itself enforces it on
 every path. The Auth admin API enforces it too, so the 6-digit temporary password is written by the database
-(`set_temp_password`, service role only); signing in with it still works. A reset also lifts a sign-in lock.
+(`set_temp_password`, service role only); signing in with it still works.
 `complete_password_change` refuses with `PASSWORD_NOT_CHANGED` while the account still has its temporary password.
 
-**Sign-in lock (branch + driver apps).** The apps sign in through the `sign-in` Edge Function, not
+**Sign-in (branch + driver apps).** The apps sign in through the `sign-in` Edge Function, not
 `signInWithPassword`: `POST { email, password }` → `200 { session }` (then `supabase.auth.setSession(session)`),
-`401 { error: 'INVALID_CREDENTIALS', attempts_left }` (no `attempts_left` when the password is empty or too long),
-`429 { error: 'LOCKED', retry_after }`, or `403 { error: 'ACCOUNT_INACTIVE' }` (right password, deactivated account).
-Other Auth failures return `AUTH_ERROR` with no detail (the detail goes to the function's log). 5 wrong passwords lock
-that login for 15 minutes; the count starts again only after 15 minutes with no wrong password, so 5 failures spread
-over longer than 15 minutes still lock if no gap between them reaches 15 minutes. The Password Verification hook (the in-Auth way) needs the Team
-plan. Limits: a client that calls Supabase Auth directly with the public key skips the lock; the lock is per login, so
-anyone who knows a login can lock it on purpose (ops can lift it with *Reset password*).
+`401 { error: 'INVALID_CREDENTIALS' }`, or `403 { error: 'ACCOUNT_INACTIVE' }` (right password, deactivated account).
+Other Auth failures return `AUTH_ERROR` with no detail (the detail goes to the function's log).
+
+**No sign-in lock.** Wrong passwords are not counted and nothing locks: migration 27 turned off the 5-attempt,
+15-minute lock of migration 14 at the owner's request (14 Dec 2026). Only Supabase Auth's own rate limits are left
+against password guessing. The function still calls `login_guard_check` / `login_guard_record`, and the app still
+understands `429 LOCKED`, so restoring those two function bodies in a new migration brings the lock back.
 
 ### First dashboard user (one time)
 

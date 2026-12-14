@@ -362,8 +362,8 @@ Auth is **real from day one**. A fake sign-in proves nothing — the temporary p
 - [x] Sign-in: **Branch | Driver** segmented switch above the fields — remembered on the device, opens on the last
       side used; switching clears the typed fields and any error. Branch → chain picker + branch number + password.
       Driver → mobile number + password.
-- [x] Sign-in through the `sign-in` Edge Function: `401 INVALID_CREDENTIALS { attempts_left }`,
-      `429 LOCKED { retry_after }` — both rendered as the designs' text
+- [x] Sign-in through the `sign-in` Edge Function: `401 INVALID_CREDENTIALS`, one message with no
+      attempts count. The 5-attempt lock was turned off on 14 Dec 2026 (migration 27)
 - [x] Forced password change: `auth.updateUser({ password })` → `rpc('complete_password_change')`,
       `PASSWORD_NOT_CHANGED` handled. Rule: 8+ characters with at least one Latin letter and one digit
 - [x] Role routing from `profiles.role`; if the account belongs to the other side, sign out and say so
@@ -653,6 +653,7 @@ history (renamed in the audit, Nov 2026), so a new file takes the version the li
 | 24 | The audit's fixes (temporary password = no role, photo paths, races, inactive materials, closed private functions, a reset ends every session) and from the second audit: the sweep's `no_result` gives a driver no lasting read, and the two helpers from 21 and 23 lose PUBLIC EXECUTE (`20261122181353_audit_fixes.sql`) | audit, live 22 Nov 2026 |
 | 25 | Deactivating a driver or branch deactivates its login and ends its sessions; reactivating restores it. `profiles` joins `supabase_realtime`, so an open app signs out at once (`20261208074734_account_follows_row.sql`) | live 8 Dec 2026 |
 | 26 | Push notifications — see *Phase D* (`20261214164829_push_notifications.sql`) | phase D, live 14 Dec 2026 |
+| 27 | No sign-in lock (`20261214183118_no_login_lockout.sql`) | owner's request, live 14 Dec 2026 |
 
 All four premises were checked against the live database on 2026-10-27, not assumed:
 
